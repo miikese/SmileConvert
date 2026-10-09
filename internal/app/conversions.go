@@ -109,7 +109,7 @@ func (a *App) preview(w http.ResponseWriter, r *http.Request) {
 	}
 	allowed := map[string]Adapter{}
 	for _, ad := range h.Adapters {
-		if ad.Status == "mock" || ad.Status == "live" {
+		if (ad.Status == "mock" || ad.Status == "live") && ad.Health == "healthy" {
 			allowed[ad.ID] = ad
 		}
 	}
@@ -117,8 +117,12 @@ func (a *App) preview(w http.ResponseWriter, r *http.Request) {
 	seen := map[string]bool{}
 	for i, id := range ids {
 		ad, ok := allowed[id]
-		if !ok || (i > 0 && (!ad.Export || seen[id])) || (i == 0 && !ad.Import) {
+		if !ok || (i > 0 && (!(ad.Export || ad.Match) || seen[id])) || (i == 0 && !ad.Import) {
 			fail(w, 422, "ADAPTER_UNAVAILABLE", "Choose available source and destination bookmakers.")
+			return
+		}
+		if i > 0 && (ad.Status == "mock") != (allowed[in.Source].Status == "mock") {
+			fail(w, 422, "MIXED_ADAPTER_MODES", "Mock and real bookmakers cannot be mixed in one conversion.")
 			return
 		}
 		seen[id] = true
@@ -143,17 +147,25 @@ func (a *App) preview(w http.ResponseWriter, r *http.Request) {
 	var p Preview
 	err := a.Engine.Call(r.Context(), "preview", map[string]any{"version": "1", "request_id": w.Header().Get("X-Request-ID"), "batch_id": id, "source": in.Source, "code": in.Code, "destinations": in.Destinations}, &p)
 	if err != nil {
-		fail(w, 422, err.Error(), "The booking code could not be inspected. Try DEMO-NORTH-START in demo mode.")
+		fail(w, 422, err.Error(), "The booking code could not be retrieved from the selected source. Check its validity and availability.")
 		return
 	}
 	if p.BatchID != id || len(p.Original) < 1 || len(p.Original) > 30 || len(p.Destinations) != len(in.Destinations) {
 		fail(w, 502, "ENGINE_INVALID_RESPONSE", "The matching service returned an invalid preview.")
 		return
 	}
+	returned := map[string]bool{}
 	for _, d := range p.Destinations {
-		if _, ok := allowed[d.ID]; !ok || len(d.Items) != len(p.Original) || d.IsMock != (allowed[d.ID].Status == "mock") {
+		if !contains(in.Destinations, d.ID) || returned[d.ID] || len(d.Items) != len(p.Original) || d.IsMock != (allowed[d.ID].Status == "mock") {
 			fail(w, 502, "ENGINE_INVALID_RESPONSE", "The matching service returned an invalid destination.")
 			return
+		}
+		returned[d.ID] = true
+		for i, item := range d.Items {
+			if JSON(item.Original) != JSON(p.Original[i]) {
+				fail(w, 502, "ENGINE_INVALID_RESPONSE", "The matching service changed the source selections.")
+				return
+			}
 		}
 	}
 	mock := true

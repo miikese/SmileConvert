@@ -20,6 +20,8 @@ def fixtures() -> list[Selection]:
 
 class DemoAdapter:
     status = 'mock'
+    import_capable = True
+    matching_capable = True
     export_capable = True
     def __init__(self, identifier):
         if identifier not in IDS:
@@ -78,10 +80,31 @@ class DemoAdapter:
 
     def health_check(self):
         return {'id': self.id, 'name': self.id.replace('-', ' ').title(), 'status': 'mock', 'health': 'healthy',
-                'import_capable': True, 'export_capable': True, 'markets': ['1X2', 'double_chance', 'dnb', 'totals', 'btts', 'asian_handicap', 'european_handicap'],
+                'import_capable': self.import_capable, 'export_capable': self.export_capable, 'matching_capable': self.matching_capable,
+                'markets': ['1X2', 'double_chance', 'dnb', 'totals', 'btts', 'asian_handicap', 'european_handicap'],
                 'region': 'demo', 'note': 'Fictitious local fixture; no bookmaker connection.'}
 
+class DemoViewAdapter(DemoAdapter):
+    """Exercises a destination that provides matches but has no booking-code API."""
+    import_capable = False
+    export_capable = False
+
+    def __init__(self):
+        self.id = 'demo-view'
+
+    def parse_code(self, code):
+        raise ValueError('IMPORT_UNAVAILABLE')
+
+    def generate_code(self, selections, operation_id):
+        raise ValueError('EXPORT_UNAVAILABLE')
+
+    def health_check(self):
+        result = super().health_check()
+        result['note'] = 'Fictitious matching-only destination. Displays selections; never generates a code.'
+        return result
+
 ADAPTERS = {identifier: DemoAdapter(identifier) for identifier in IDS}
+ADAPTERS['demo-view'] = DemoViewAdapter()
 
 def adapter(identifier):
     if identifier not in ADAPTERS:
@@ -89,6 +112,5 @@ def adapter(identifier):
     return ADAPTERS[identifier]
 
 def health():
-    return [a.health_check() for a in ADAPTERS.values()] + [{'id': 'live-bookmakers', 'name': 'Real bookmakers', 'status': 'unavailable',
-           'health': 'unavailable', 'import_capable': False, 'export_capable': False, 'markets': [], 'region': 'unconfigured',
-           'note': 'An authorized import/export interface has not been configured.'}]
+    from .catalogue import unavailable_bookmakers
+    return [a.health_check() for a in ADAPTERS.values()] + unavailable_bookmakers()

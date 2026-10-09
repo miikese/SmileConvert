@@ -26,7 +26,7 @@ with Services() as s, sync_playwright() as p:
  expect(page.get_by_role('heading',name='Start with your original slip.')).to_be_visible(timeout=15000)
  page.get_by_role('button',name='Use example code').click()
  page.get_by_label('Compare all available destinations').check()
- page.get_by_role('button',name='Inspect selections').click()
+ page.get_by_role('button',name='Convert').click()
  expect(page.get_by_role('heading',name='Check the meaning before export.')).to_be_visible(timeout=15000)
  assert page.locator('[name=selected][data-destination=demo-west][value=sel-2]').is_disabled()
  assert page.locator('[name=selected][data-destination=demo-south][value=sel-3]').is_checked()==False
@@ -38,6 +38,8 @@ with Services() as s, sync_playwright() as p:
  page.get_by_role('button',name='Confirm & export').click()
  expect(page.get_by_role('heading',name='Your export receipt.')).to_be_visible(timeout=15000)
  expect(page.locator('#code-demo-south')).to_contain_text('DEMO-SOUTH-')
+ expect(page.get_by_role('heading',name='Matched selections',exact=True)).to_be_visible()
+ assert page.locator('#code-demo-view').count()==0
  page.locator('[data-id=demo-south].copy').click()
  expect(page.locator('#toast')).to_have_text('Demo code copied.')
  page.get_by_role('link',name='View history').click()

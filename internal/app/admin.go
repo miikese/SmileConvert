@@ -134,6 +134,16 @@ func (a *App) adminUser(w http.ResponseWriter, r *http.Request) {
 		fail(w, 403, "FORBIDDEN", "Only super-admins can change roles or credits.")
 		return
 	}
+	var ownerID string
+	ownerErr := tx.QueryRowContext(r.Context(), "SELECT user_id FROM bootstrap_guard WHERE id=1").Scan(&ownerID)
+	if ownerErr != nil && ownerErr != sql.ErrNoRows {
+		fail(w, 503, "DATABASE_UNAVAILABLE", "Please try again.")
+		return
+	}
+	if in.ID == ownerID && (in.Role != "SUPER_ADMIN" || !in.Enabled) {
+		fail(w, 403, "OWNER_PROTECTED", "The original owner must remain an enabled super-admin.")
+		return
+	}
 	if oldRole == "SUPER_ADMIN" && (in.Role != "SUPER_ADMIN" || !in.Enabled) {
 		var count int
 		tx.QueryRowContext(r.Context(), "SELECT COUNT(*) FROM users WHERE role='SUPER_ADMIN' AND enabled=1").Scan(&count)
@@ -338,8 +348,19 @@ func (a *App) adminAdapter(w http.ResponseWriter, r *http.Request) {
 	if !decode(w, r, &in) {
 		return
 	}
-	if !contains([]string{"demo-north", "demo-south", "demo-west"}, in.ID) || len(in.Regions) < 1 || len(in.Regions) > 30 {
-		fail(w, 422, "INVALID_ADAPTER", "Choose an installed demo adapter and regions.")
+	var h Health
+	if err := a.Engine.Call(r.Context(), "health", nil, &h); err != nil {
+		fail(w, 503, err.Error(), "Adapter availability could not be verified.")
+		return
+	}
+	installed := false
+	for _, ad := range h.Adapters {
+		if ad.ID == in.ID && (ad.Status == "mock" || ad.Status == "live") && ad.Health == "healthy" && (ad.Import || ad.Export || ad.Match) {
+			installed = true
+		}
+	}
+	if !installed || len(in.Regions) < 1 || len(in.Regions) > 30 {
+		fail(w, 422, "INVALID_ADAPTER", "Choose an installed, verified adapter and regions. Unavailable brands cannot be enabled.")
 		return
 	}
 	for _, region := range in.Regions {

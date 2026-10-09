@@ -8,3 +8,6 @@ __pycache__
 .env
 node_modules
 test-results
+
+owner-transfer*.json
+*.owner-transfer.json

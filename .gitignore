@@ -9,3 +9,7 @@ bin/
 node_modules/
 test-results/
 *.log
+
+# Private account transfer bundles, including password hashes.
+owner-transfer*.json
+*.owner-transfer.json

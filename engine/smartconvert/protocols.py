@@ -5,6 +5,8 @@ from .models import Selection
 class BookmakerAdapter(Protocol):
     id: str
     status: str
+    import_capable: bool
+    matching_capable: bool
     export_capable: bool
     def parse_code(self, code: str) -> list[Selection]: ...
     def normalize(self, selections: list[dict]) -> list[Selection]: ...

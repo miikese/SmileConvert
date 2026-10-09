@@ -83,18 +83,22 @@ def test_integration():
   client=httpx.Client(base_url=s.url,headers={'Origin':s.url},timeout=20)
   assert httpx.get(s.engine_url+'/internal/v1/health').status_code==401
   public=checked(client,'GET','/api/public');assert public['engine_available'] and not public['checkout_enabled']
+  assert next(ad for ad in public['adapters'] if ad['id']=='football-com')['status']=='unavailable'
   email='member-'+uuid.uuid4().hex+'@example.test';password=secrets.token_urlsafe(20)
   auth=checked(client,'POST','/api/register',json={'email':email,'name':'Integration member','password':password,'age_confirmed':True})
   client.headers['X-CSRF-Token']=auth['csrf']
   user=checked(client,'GET','/api/account')['user'];assert user['real_credits']==3
   checked(client,'GET','/api/admin/overview',status=403)
-  input={'source':'demo-north','code':'DEMO-NORTH-START','destinations':['demo-south','demo-west']};k=uuid.uuid4().hex
+  unsupported=checked(client,'POST','/api/conversions',status=422,json={'source':'football-com','code':'XB979957','destinations':['sportybet']},headers={'Idempotency-Key':uuid.uuid4().hex})
+  assert unsupported['error']=='ADAPTER_UNAVAILABLE'
+  assert len(checked(client,'GET','/api/conversions'))==0
+  input={'source':'demo-north','code':'DEMO-NORTH-START','destinations':['demo-south','demo-west','demo-view']};k=uuid.uuid4().hex
   b=checked(client,'POST','/api/conversions',status=201,json=input,headers={'Idempotency-Key':k})
   same=checked(client,'POST','/api/conversions',json=input,headers={'Idempotency-Key':k});assert same['id']==b['id']
   checked(client,'POST','/api/conversions',status=409,json={**input,'code':'changed'},headers={'Idempotency-Key':k})
   assert b['preview']['destinations'][1]['items'][1]['decision']=='non_equivalent'
   assert b['preview']['destinations'][0]['items'][2]['decision']=='review_required'
-  selected={'demo-south':['sel-1','sel-2','sel-3'],'demo-west':['sel-1','sel-3']}
+  selected={'demo-south':['sel-1','sel-2','sel-3'],'demo-west':['sel-1','sel-3'],'demo-view':['sel-1','sel-2','sel-3']}
   receipt={'preview_version':b['preview_version'],'selected':selected,'reviewed':{},'partial_confirmed':True}
   checked(client,'POST',f"/api/conversions/{b['id']}/confirm",status=422,json=receipt,headers={'Idempotency-Key':uuid.uuid4().hex})
   receipt['reviewed']={'demo-south':['sel-3']}
@@ -109,7 +113,11 @@ def test_integration():
    time.sleep(.1)
   assert b['status']=='complete',b
   for dest,result in b['results'].items():
-   assert result['verified'] and result['code'].startswith('DEMO-')
+   assert result['verified']
+   if dest=='demo-view':
+    assert result['status']=='matched' and result['code']=='' and len(result['selections'])==3
+    continue
+   assert result['code'].startswith('DEMO-')
    parsed=httpx.post(s.engine_url+'/internal/v1/parse',headers={'Authorization':'Bearer '+s.secret},json={'version':'1','request_id':'round-trip','batch_id':b['id'],'source':dest,'code':result['code']}).json()
    assert len(parsed['selections'])==len(selected[dest])
   assert checked(client,'GET','/api/account')['user']['real_credits']==3
@@ -129,6 +137,7 @@ def test_integration():
   owner=httpx.Client(base_url=s.url,headers={'Origin':s.url},timeout=20)
   owner_auth=checked(owner,'POST','/api/login',json={'email':s.owner_email,'password':s.owner_password});owner.headers['X-CSRF-Token']=owner_auth['csrf']
   overview=checked(owner,'GET','/api/admin/overview');assert len(overview['users'])==3
+  checked(owner,'POST','/api/admin/adapters',status=422,json={'id':'football-com','enabled':True,'regions':['NG']})
   plan=checked(owner,'POST','/api/admin/plans',status=201,json={'name':'Integration plan','description':'Test fixture, not a real offering','billing_period':'MONTHLY','duration_days':30,'conversions':20,'ngn_minor':100000,'usd_minor':500})
   checked(owner,'POST','/api/admin/prices/publish',json={'plan_id':plan['id'],'ngn_minor':100000,'usd_minor':500,'enabled':True})
   plans=checked(client,'GET','/api/public')['plans'];assert {p['currency'] for p in plans}=={'NGN','USD'}

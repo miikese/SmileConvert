@@ -18,7 +18,7 @@ import (
 
 type Config struct {
 	Listen, Database, EngineURL, EngineSecret, Origin, PaymentSecret, DevelopmentEmailDir string
-	Production, TestPayments                                                              bool
+	Production, TestPayments, OwnerSetup                                                  bool
 	Workers                                                                               int
 }
 type bucket struct {
@@ -91,6 +91,12 @@ func New(c Config) (*App, error) {
 	store, err := OpenStore(c.Database)
 	if err != nil {
 		return nil, err
+	}
+	if c.Production && !c.OwnerSetup {
+		if err = store.RequireOwner(context.Background()); err != nil {
+			store.DB.Close()
+			return nil, err
+		}
 	}
 	h, _ := bcrypt.GenerateFromPassword([]byte(ID()), 12)
 	return &App{Config: c, Store: store, Engine: NewEngine(c.EngineURL, c.EngineSecret), dummyHash: string(h), wake: make(chan struct{}, 1)}, nil

@@ -109,10 +109,11 @@ func (a *App) process(parent context.Context, id, user string) {
 			if !d.IsMock && (err.Error() == "ENGINE_TIMEOUT" || err.Error() == "ENGINE_UNAVAILABLE" || err.Error() == "ENGINE_INVALID_RESPONSE") {
 				g.Status = "outcome_unknown"
 			}
-		} else if !g.Verified || g.Status != "verified" || g.Destination != d.ID || g.Count != len(chosen) || g.IsMock != d.IsMock || g.Code == "" || (g.IsMock && !strings.HasPrefix(g.Code, "DEMO-")) {
+		} else if !validGenerated(g, d, chosen) {
 			g.Status = "failed"
 			g.Verified = false
 			g.Code = ""
+			g.Selections = nil
 			g.Error = "GENERATION_UNVERIFIED"
 		}
 		results[d.ID] = g
@@ -179,9 +180,21 @@ func (a *App) process(parent context.Context, id, user string) {
 	}
 	if success == 0 {
 		title = "Conversion needs attention"
-		body = "No destination code was verified. Open the conversion for details."
+		body = "No destination output was verified. Open the conversion for details."
 	}
 	a.logError(a.notify(persist, user, title, body))
+}
+
+// A matching-only result is successful only when every returned selection is
+// exactly the candidate saved in the confirmed receipt. It cannot carry a code.
+func validGenerated(g Generated, d Destination, chosen []Selection) bool {
+	if !g.Verified || g.Destination != d.ID || g.Count != len(chosen) || g.IsMock != d.IsMock {
+		return false
+	}
+	if g.Status == "matched" {
+		return g.Code == "" && len(g.Selections) == len(chosen) && JSON(g.Selections) == JSON(chosen)
+	}
+	return g.Status == "verified" && len(g.Selections) == 0 && g.Code != "" && (g.IsMock == strings.HasPrefix(g.Code, "DEMO-"))
 }
 
 // Preserve explicit receipt JSON for audit/support and future authorized reconciliation.

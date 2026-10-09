@@ -32,6 +32,11 @@
             "title": "Markets",
             "type": "array"
           },
+          "matching_capable": {
+            "default": false,
+            "title": "Matching Capable",
+            "type": "boolean"
+          },
           "name": {
             "title": "Name",
             "type": "string"
@@ -107,8 +112,8 @@
         "additionalProperties": false,
         "properties": {
           "code": {
+            "default": "",
             "maxLength": 16000,
-            "minLength": 1,
             "title": "Code",
             "type": "string"
           },
@@ -126,8 +131,19 @@
             "title": "Selection Count",
             "type": "integer"
           },
+          "selections": {
+            "items": {
+              "$ref": "#/components/schemas/Selection"
+            },
+            "maxItems": 30,
+            "title": "Selections",
+            "type": "array"
+          },
           "status": {
-            "const": "verified",
+            "enum": [
+              "verified",
+              "matched"
+            ],
             "title": "Status",
             "type": "string"
           },
@@ -146,7 +162,6 @@
           "destination",
           "is_mock",
           "status",
-          "code",
           "verified",
           "selection_count"
         ],

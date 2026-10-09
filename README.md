@@ -2,7 +2,7 @@
 
 A booking-slip translation workspace built with **Go + Python + vanilla HTML/CSS/JavaScript**. Inspect → compare → confirm → export. Go owns accounts, authorization, subscriptions, credit accounting, notifications and the database. Private FastAPI performs semantic matching and fixture adapter operations.
 
-**The working integrations are fictitious demo bookmakers. No real bookmaker export, live payment processing, or real email delivery is configured.** Generated fixture codes always start with `DEMO-`, can be imported again, and are verified against the chosen selections. The application never places bets.
+**SmartConvert converts betting booking codes and selections. The working integrations are fictitious test bookmakers. No real bookmaker export, live payment processing, or real email delivery is configured.** A matching-only destination returns the confirmed selections without a code. Generated fixture codes always start with `DEMO-`, can be imported again, and are verified against the chosen selections. The application never places bets.
 
 ![SmartConvert local interface](docs/preview.png)
 
@@ -11,13 +11,13 @@ A booking-slip translation workspace built with **Go + Python + vanilla HTML/CSS
 Prerequisites: Linux or macOS, Go 1.26+, Python 3.12+ with `venv`/pip. The local mock engine needs no paid API or partner account.
 
 ```sh
-git clone https://github.com/miikese/smartconvert.git
-cd smartconvert
+git clone https://github.com/miikese/SmileConvert.git
+cd SmileConvert
 ./scripts/setup-dev.sh
 make dev
 ```
 
-Open **http://localhost:8090**. Register your own account, open Workspace, select **Use example code**, and compare Demo South and Demo West. Demo South contains a spelling difference requiring review. Demo West deliberately changes a totals line: that item is blocked. Explicitly confirm excluded selections before exporting a partial slip.
+Open **http://localhost:8090**. The workspace opens in **Real bookmakers** mode, where unverified brands cannot be selected. Register your own account, open Workspace, select **Use example code** to explicitly enter test mode, and compare Demo South and Demo West. Demo South contains a spelling difference requiring review. Demo West deliberately changes a totals line: that item is blocked. Demo View exercises the matched-selections fallback without generating a code. Explicitly confirm excluded selections before exporting a partial slip.
 
 `make dev` starts both services, waits for engine readiness, forwards termination, and stops both when either exits. Use `.venv/bin/python scripts/dev.py --detach` for a detached local run; private logs and the launcher PID live in `.runtime/`. Stop the launcher with `kill "$(cat .runtime/pid)"` only after verifying that it is your running `scripts/dev.py` process. Local ports are 8090 (Go) and 8091 (private Python); they do not replace other projects running on 8080.
 
@@ -67,8 +67,18 @@ Integration/browser checks create temporary accounts and services in an isolated
 
 Set private `ENGINE_SECRET`, `POSTGRES_PASSWORD`, and exact HTTPS `APP_ORIGIN` in the ignored `.env`; URL-encode special characters in the database password when used in a DSN. Then `docker compose up --build -d` builds Go, private Python, and PostgreSQL. Publish only Go through an HTTPS reverse proxy; Python and PostgreSQL have no published ports. Production mode refuses SQLite, test payments, and the development mailbox. Do not publish port 8091 or a development configuration.
 
+Production startup also requires an enabled original owner with the super-admin role. To preserve an existing owner, build the application and run `bin/smartconvert export-owner --out /private/path/owner-transfer.json` against the source database. Copy that private file securely to the destination host, then run `bin/smartconvert import-owner --file /private/path/owner-transfer.json` with the destination database configuration before starting production. Import preserves the account ID and password hash, and repeat imports cannot reset the balance. The transfer file contains sensitive account data, requires private permissions, and must stay outside source control and deployment images. This transfers the owner only; use a full database migration to preserve other accounts and history.
+
 Compose includes health checks, persistence, restart policy, a migration-before-serving path, non-root application users, process shutdown and conservative resource ceilings. These ceilings are configuration defaults, not measured production capacity. Container builds and HTTPS deployment require separate host validation; this local delivery does not claim production deployment. `deploy/smartconvert.service` is a single-host process-manager example; adjust paths and install dependencies before use.
 
 Back up SQLite with `scripts/backup.py source.sqlite new-snapshot.sqlite`. For PostgreSQL use `docker compose exec -T db pg_dump -U smartconvert -Fc smartconvert > backup.dump` into a private directory, and restore into a separate database with `pg_restore` before considering replacement. Preserve the engine secret to keep generated mock codes importable. See [RUNNING_RULES](RUNNING_RULES.md) for recovery, retention, security boundaries and operation.
 
 The preserved requirements are [MASTER_PROMPT.md](MASTER_PROMPT.md) and [the supplied architecture update](docs/ARCHITECTURE_UPDATE.md). [Requirements coverage](docs/REQUIREMENTS.md) records their reconciliation and verification.
+
+## Current requirements and bookmaker access
+
+The existing project was found and preserved; no file-format or currency conversion features were added. **Convert** calls the authenticated Go API, which calls the private Python engine; confirmation records your review, queues a durable job, and saves its results to history. Code-capable destinations return re-import-verified booking codes. Matching-only destinations return the exact confirmed candidates with no code. Go independently rejects changed output selections.
+
+Football.com, Bet9ja, SportyBet, 1xBet, BetKing, MSport, Betway and Bet365 are listed individually as **unavailable**. A super-admin cannot enable an uninstalled brand. `XB979957` has not been retrieved or converted; using it with Football.com returns `ADAPTER_UNAVAILABLE` and consumes no allowance. There is no authorized live adapter to enable today.
+
+[Bookmaker investigation and access requirements](docs/BOOKMAKER_INTEGRATIONS.md) records primary sources and the exact remaining prerequisites. [Requirements audit](docs/CURRENT_REQUIREMENTS.md) distinguishes implemented business features from external blockers. Source goes to the private `miikese/SmileConvert` repository; account databases, credentials and owner-transfer bundles remain private.

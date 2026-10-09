@@ -33,6 +33,12 @@ func main() {
 		res.Body.Close()
 		return
 	}
+	if len(os.Args) > 1 {
+		switch os.Args[1] {
+		case "bootstrap", "import-owner", "export-owner":
+			c.OwnerSetup = true
+		}
+	}
 	a, err := app.New(c)
 	if err != nil {
 		log.Fatal(err)
@@ -57,6 +63,32 @@ func main() {
 			log.Fatal(err)
 		}
 		fmt.Println("Owner created. Sign in using your chosen credentials.")
+		return
+	}
+	if len(os.Args) > 1 && os.Args[1] == "export-owner" {
+		flags := flag.NewFlagSet("export-owner", flag.ExitOnError)
+		out := flags.String("out", "", "new private transfer file")
+		flags.Parse(os.Args[2:])
+		if *out == "" {
+			log.Fatal("provide --out with a new private file path")
+		}
+		if err = a.ExportOwner(context.Background(), *out); err != nil {
+			log.Fatal(err)
+		}
+		fmt.Println("Private owner transfer prepared. Keep it outside GitHub and copy it securely to the production host.")
+		return
+	}
+	if len(os.Args) > 1 && os.Args[1] == "import-owner" {
+		flags := flag.NewFlagSet("import-owner", flag.ExitOnError)
+		file := flags.String("file", "", "private owner transfer file")
+		flags.Parse(os.Args[2:])
+		if *file == "" {
+			log.Fatal("provide --file with your private transfer file")
+		}
+		if err = a.ImportOwner(context.Background(), *file); err != nil {
+			log.Fatal(err)
+		}
+		fmt.Println("Protected owner installed; the existing account ID, password hash and super-admin role are preserved.")
 		return
 	}
 	a.StartWorkers()

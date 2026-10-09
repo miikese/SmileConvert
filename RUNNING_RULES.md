@@ -30,15 +30,19 @@ No proxy header is trusted; per-IP limits use the TCP peer. Put the application 
 
 ## Roles and bootstrap
 
-Use `scripts/bootstrap-owner.py` once with your chosen email/password. It does not ship credentials or modify the existing owner. A unique bootstrap guard prevents concurrent initial-owner creation. Users can access only their own slips, notifications and subscriptions. ADMIN cannot promote roles, publish prices, change credits or configure regional access. SUPER_ADMIN can approve those changes but cannot alter their own role/enabled status or remove the final enabled super-admin. Sensitive changes record actor, request ID, before/after and timestamp.
+Use `scripts/bootstrap-owner.py` once with your chosen email/password. It does not ship credentials or modify the existing owner. A unique bootstrap guard prevents concurrent initial-owner creation. Users can access only their own slips, notifications and subscriptions. ADMIN cannot promote roles, publish prices, change credits or configure regional access. SUPER_ADMIN can approve those changes but cannot alter their own role/enabled status, disable or demote the original owner, or remove the final enabled super-admin. Sensitive changes record actor, request ID, before/after and timestamp.
+
+Production startup requires the bootstrap guard to reference an enabled super-admin. The local CLI commands `export-owner --out /private/path/owner-transfer.json` and `import-owner --file /private/path/owner-transfer.json` preserve the original owner's ID and password hash. Export refuses an existing destination or pending owner credit reservations. Import requires a private regular file and refuses conflicting existing owners or super-admins. Repeat imports preserve current credentials and balances. Transfer bundles contain sensitive account data: exclude them from Git, deployment images and HTTP access; use a full database migration when other accounts or history must also be retained.
 
 ## Honest adapters and matching
 
-Demo North, Demo South and Demo West are fictitious fixtures. `DEMO-NORTH-START` imports three future-dated sample selections. South has a known name alias and an uncertain spelling. West offers a different totals line and cannot transfer that selection. Generated DEMO codes are compressed, signed, self-contained fixture slips; re-import verifies the same normalized rows. They are not real booking codes. Keep ENGINE_SECRET stable across restarts if old codes should remain importable.
+Demo North, Demo South, Demo West and Demo View are fictitious fixtures. `DEMO-NORTH-START` imports three future-dated sample selections. South has a known name alias and an uncertain spelling. West offers a different totals line and cannot transfer that selection. Generated DEMO codes are compressed, signed, self-contained fixture slips; re-import verifies the same normalized rows. They are not real booking codes. Keep ENGINE_SECRET stable across restarts if old codes should remain importable.
+
+The workspace defaults to real-bookmaker mode. Selecting Use example code explicitly switches to fictitious test adapters. Demo View has matching capability only: it displays confirmed selections, cannot import codes and cannot generate codes. Such results use status `matched`, an empty `code`, and the exact confirmed `selections`; a code result uses status `verified`. Both are saved in history. Mock results never consume real credits.
 
 No live interface or partner credentials were supplied. Real bookmaker import/export therefore remains unavailable. Do not enable a brand merely by adding a label. A future adapter must document authorized access, regions, semantics, import/export capabilities, rate limits and verification evidence. Never collect bookmaker passwords, scrape prohibited endpoints, or fabricate successful codes. No alternative market is marked equivalent without settlement proof.
 
-Regions default to `demo`. A super-admin can enable/disable installed adapters and set allowed region identifiers. Accounts select their region in settings. Both preview and confirmation enforce the current regional configuration. These controls and the 18+ notice do not establish licensing or legal availability. The application never places bets or holds stakes.
+Regions default to `demo`. A super-admin can enable/disable healthy installed adapters and set allowed region identifiers. Accounts select their region in settings. Both preview and confirmation enforce the current regional configuration. These controls and the 18+ notice do not establish licensing or legal availability. The application never places bets or holds stakes.
 
 ## Credits, jobs, retries and unknown outcomes
 
@@ -78,3 +82,11 @@ Retain conversion history/receipts/ledger for 90 days by default policy, subject
 - Port already in use: change LISTEN_ADDR, APP_ORIGIN and ENGINE_URL together in .env; do not terminate another project's process.
 
 Container startup, resource settings, external HTTPS, real integrations, production database recovery and real delivery providers require host/access-specific validation. Local tests do not certify production readiness.
+
+## Continuing with real integrations
+
+Read [BOOKMAKER_INTEGRATIONS.md](docs/BOOKMAKER_INTEGRATIONS.md) before implementing a brand. The catalogue is an investigation list, not adapter code. Never change an unavailable entry to live merely to make it selectable. Install one authorized adapter at a time with truthful import, matching, export, region and health capabilities; require live verification before returning status `live`. Administrator availability settings cannot create capabilities. Mock and live adapters cannot share a conversion.
+
+A destination may support matching without booking-code generation. Use `matching_capable=true`, `export_capable=false`, return confirmed selections with status `matched`, and omit any generated code. Every returned selection must match the saved server-side receipt exactly. Do not count failures, unsupported attempts or previews against the three free successes.
+
+`make test` and `make browser-test` build the current Go binary before starting integration services. PostgreSQL tests must use newly created isolated databases. The development launcher already running on 8090/8091 must be restarted by its operator to load changed code; isolated tests do not modify that running service or its accounts.

@@ -1,7 +1,7 @@
 from datetime import datetime
 from decimal import Decimal, InvalidOperation
 from typing import Literal
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 class Strict(BaseModel):
     model_config = ConfigDict(extra='forbid')
@@ -66,6 +66,7 @@ class AdapterHealth(Strict):
     health: Literal['healthy', 'degraded', 'unavailable']
     import_capable: bool
     export_capable: bool
+    matching_capable: bool = False
     markets: list[str]
     region: str
     note: str
@@ -103,10 +104,22 @@ class GenerateReply(Strict):
     version: Literal['1']
     destination: str
     is_mock: bool
-    status: Literal['verified']
-    code: str = Field(min_length=1, max_length=16000)
+    status: Literal['verified', 'matched']
+    code: str = Field(default='', max_length=16000)
+    selections: list[Selection] = Field(default_factory=list, max_length=30)
     verified: bool
     selection_count: int = Field(ge=1, le=30)
+
+    @model_validator(mode='after')
+    def coherent_output(self):
+        if not self.verified:
+            raise ValueError('Successful output must be verified')
+        if self.status == 'matched':
+            if self.code or len(self.selections) != self.selection_count:
+                raise ValueError('Matched output must contain the selections and no booking code')
+        elif not self.code or self.selections or (self.is_mock != self.code.startswith('DEMO-')):
+            raise ValueError('Code output must preserve the mock/live boundary')
+        return self
 
 class ParseReply(Strict):
     version: Literal['1']

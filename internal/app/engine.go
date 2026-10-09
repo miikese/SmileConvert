@@ -55,14 +55,15 @@ type Preview struct {
 	Destinations []Destination `json:"destinations"`
 }
 type Generated struct {
-	Version     string `json:"version"`
-	Destination string `json:"destination"`
-	IsMock      bool   `json:"is_mock"`
-	Status      string `json:"status"`
-	Code        string `json:"code"`
-	Verified    bool   `json:"verified"`
-	Count       int    `json:"selection_count"`
-	Error       string `json:"error,omitempty"`
+	Version     string      `json:"version"`
+	Destination string      `json:"destination"`
+	IsMock      bool        `json:"is_mock"`
+	Status      string      `json:"status"`
+	Code        string      `json:"code"`
+	Selections  []Selection `json:"selections,omitempty"`
+	Verified    bool        `json:"verified"`
+	Count       int         `json:"selection_count"`
+	Error       string      `json:"error,omitempty"`
 }
 type Adapter struct {
 	ID      string   `json:"id"`
@@ -71,6 +72,7 @@ type Adapter struct {
 	Health  string   `json:"health"`
 	Import  bool     `json:"import_capable"`
 	Export  bool     `json:"export_capable"`
+	Match   bool     `json:"matching_capable"`
 	Markets []string `json:"markets"`
 	Region  string   `json:"region"`
 	Note    string   `json:"note"`
@@ -139,6 +141,12 @@ func (e *Engine) Call(ctx context.Context, path string, input, output any) error
 		if res.StatusCode >= 500 {
 			e.failure()
 			return errors.New("ENGINE_UNAVAILABLE")
+		}
+		var rejected struct {
+			Error string `json:"error"`
+		}
+		if json.Unmarshal(b, &rejected) == nil && contains([]string{"ADAPTER_UNAVAILABLE", "INVALID_BOOKING_CODE", "VERIFICATION_FAILED", "MEANING_CHANGED", "IMPORT_UNAVAILABLE", "EXPORT_UNAVAILABLE", "MIXED_ADAPTER_MODES"}, rejected.Error) {
+			return fmt.Errorf("%s", rejected.Error)
 		}
 		return fmt.Errorf("ENGINE_REJECTED")
 	}

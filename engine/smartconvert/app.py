@@ -34,7 +34,8 @@ def authenticate(authorization: str = Header(default='')):
 @app.exception_handler(ValueError)
 async def value_error(request, exc):
     error = str(exc)
-    if error not in {'ADAPTER_UNAVAILABLE', 'INVALID_BOOKING_CODE', 'VERIFICATION_FAILED', 'MEANING_CHANGED'}:
+    if error not in {'ADAPTER_UNAVAILABLE', 'INVALID_BOOKING_CODE', 'VERIFICATION_FAILED', 'MEANING_CHANGED',
+                     'IMPORT_UNAVAILABLE', 'EXPORT_UNAVAILABLE', 'MIXED_ADAPTER_MODES'}:
         error = 'INVALID_REQUEST'
     return JSONResponse({'error': error, 'version': '1'}, status_code=422)
 
@@ -48,19 +49,28 @@ def capabilities():
 
 @app.post('/internal/v1/parse', response_model=ParseReply, dependencies=[Depends(authenticate)])
 def parse(req: ParseRequest):
+    if not adapter(req.source).import_capable:
+        raise ValueError('IMPORT_UNAVAILABLE')
     return {'version': '1', 'selections': [s.model_dump(mode='json') for s in adapter(req.source).parse_code(req.code)]}
 
 @app.post('/internal/v1/preview', response_model=PreviewReply, dependencies=[Depends(authenticate)])
 def preview(req: PreviewRequest):
     if len(set(req.destinations)) != len(req.destinations) or req.source in req.destinations:
         raise ValueError('INVALID_REQUEST')
-    original = adapter(req.source).parse_code(req.code)
+    source = adapter(req.source)
+    if not source.import_capable:
+        raise ValueError('IMPORT_UNAVAILABLE')
+    original = source.parse_code(req.code)
     destinations = []
     for identifier in req.destinations:
         target = adapter(identifier)
+        if not target.matching_capable:
+            raise ValueError('ADAPTER_UNAVAILABLE')
+        if (source.status == 'mock') != (target.status == 'mock'):
+            raise ValueError('MIXED_ADAPTER_MODES')
         items = [match(s, target.find_candidates(s)) for s in original]
-        destinations.append({'id': identifier, 'name': identifier.replace('-', ' ').title(), 'is_mock': True, 'items': items})
-    return {'version': '1', 'batch_id': req.batch_id, 'is_mock': True, 'original': [s.model_dump(mode='json') for s in original], 'destinations': destinations}
+        destinations.append({'id': identifier, 'name': identifier.replace('-', ' ').title(), 'is_mock': target.status == 'mock', 'items': items})
+    return {'version': '1', 'batch_id': req.batch_id, 'is_mock': source.status == 'mock', 'original': [s.model_dump(mode='json') for s in original], 'destinations': destinations}
 
 @app.post('/internal/v1/generate', response_model=GenerateReply, dependencies=[Depends(authenticate)])
 def generate(req: GenerateRequest):
@@ -70,6 +80,17 @@ def generate(req: GenerateRequest):
     for s in req.selections:
         if not s.provenance.startswith(req.destination):
             raise ValueError('MEANING_CHANGED')
+    if not target.export_capable:
+        if not target.matching_capable:
+            raise ValueError('EXPORT_UNAVAILABLE')
+        # Recheck matches against current destination data. Never invent an output code.
+        for s in req.selections:
+            item = match(s, target.find_candidates(s))
+            if item['decision'] not in {'equivalent', 'review_required'} or item['mismatched_fields']:
+                raise ValueError('MEANING_CHANGED')
+        return {'version': '1', 'destination': req.destination, 'is_mock': target.status == 'mock',
+                'status': 'matched', 'code': '', 'verified': True, 'selections': req.selections,
+                'selection_count': len(req.selections)}
     code = target.generate_code(req.selections, req.operation_id)
-    return {'version': '1', 'destination': req.destination, 'is_mock': True, 'status': 'verified',
+    return {'version': '1', 'destination': req.destination, 'is_mock': target.status == 'mock', 'status': 'verified',
             'code': code, 'verified': True, 'selection_count': len(req.selections)}

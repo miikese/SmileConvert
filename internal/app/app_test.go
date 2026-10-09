@@ -40,7 +40,7 @@ func fakeEngine(t *testing.T, mock bool) *httptest.Server {
 		}
 		switch r.URL.Path {
 		case "/internal/v1/health":
-			reply(w, 200, Health{Version: "1", Adapters: []Adapter{{ID: "demo-north", Name: "Demo North", Status: status, Import: true, Export: true}, {ID: "demo-south", Name: "Demo South", Status: status, Import: true, Export: true}}})
+			reply(w, 200, Health{Version: "1", Adapters: []Adapter{{ID: "demo-north", Name: "Demo North", Status: status, Health: "healthy", Import: true, Export: true}, {ID: "demo-south", Name: "Demo South", Status: status, Health: "healthy", Import: true, Export: true}}})
 		case "/internal/v1/preview":
 			var input map[string]any
 			json.NewDecoder(r.Body).Decode(&input)
@@ -318,7 +318,7 @@ func TestPostgresConcurrency(t *testing.T) {
 		t.Skip("set an isolated PostgreSQL URL")
 	}
 	engine := fakeEngine(t, false)
-	a, err := New(Config{Database: dsn, EngineURL: engine.URL, EngineSecret: testSecret, Workers: 2})
+	a, err := New(Config{Database: dsn, EngineURL: engine.URL, EngineSecret: testSecret, Origin: "http://localhost:8090", Workers: 2})
 	if err != nil {
 		t.Fatal(err)
 	}
