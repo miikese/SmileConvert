@@ -52,7 +52,7 @@ func main() {
 		if err != nil {
 			log.Fatal("read a password through stdin")
 		}
-		_, err = a.CreateUser(context.Background(), *email, *name, strings.TrimSuffix(password, "\n"), "SUPER_ADMIN")
+		_, err = a.BootstrapOwner(context.Background(), *email, *name, strings.TrimSuffix(password, "\n"))
 		if err != nil {
 			log.Fatal(err)
 		}

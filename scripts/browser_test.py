@@ -11,6 +11,7 @@ with Services() as s, sync_playwright() as p:
  page=context.new_page();errors=[]
  page.on('pageerror',lambda e:errors.append(str(e)))
  page.goto(s.url);expect(page.get_by_role('heading',name='Different bookmaker. Same meaning.')).to_be_visible()
+ expect(page.get_by_role('link',name='Sign up',exact=True)).to_be_visible()
  page.keyboard.press('Tab');assert page.evaluate('document.activeElement.classList.contains("skip")')
  page.evaluate('document.activeElement.blur()')
  (ROOT/'docs').mkdir(exist_ok=True)
@@ -52,8 +53,7 @@ with Services() as s, sync_playwright() as p:
  page.get_by_role('link',name='Sign out').click();page.get_by_role('link',name='Sign in',exact=True).click()
  page.get_by_label('Email address').fill(s.owner_email);page.get_by_label('Password',exact=True).fill(s.owner_password)
  page.get_by_role('button',name='Sign in',exact=True).click()
- expect(page.get_by_role('heading',name='Start with your original slip.')).to_be_visible(timeout=15000)
- page.get_by_role('link',name='Admin',exact=True).click()
+ expect(page.get_by_role('heading',name='Operate with a clear record.')).to_be_visible(timeout=15000)
  expect(page.get_by_role('heading',name='Operate with a clear record.')).to_be_visible()
  page.get_by_label('Plan name').fill('Browser fixture plan');page.get_by_label('NGN price in kobo').fill('100000');page.get_by_label('USD price in cents').fill('500');page.get_by_label('Plan terms').fill('Test fixture, not a real offering.')
  page.get_by_role('button',name='Save draft').click()

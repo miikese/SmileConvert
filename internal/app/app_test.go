@@ -500,3 +500,77 @@ func TestDevelopmentRecoveryAndRevocation(t *testing.T) {
 		t.Fatal("single use violated")
 	}
 }
+
+func TestCancelledPreviewUsesNoCredit(t *testing.T) {
+	a := testApp(t, true)
+	u, token := accountUser(t, a, "USER")
+	b := previewBatch(t, a, u, token)
+	w := request(a, "POST", "/api/conversions/"+b.ID+"/cancel", map[string]bool{}, u, token, "")
+	if w.Code != 200 {
+		t.Fatal(w.Code, w.Body)
+	}
+	w = request(a, "POST", "/api/conversions/"+b.ID+"/confirm", receipt(b), u, token, ID())
+	if w.Code != 409 {
+		t.Fatal("cancelled preview confirmed", w.Code)
+	}
+	var credits, reserved, debits int
+	a.Store.Row(context.Background(), "SELECT real_credits,real_reserved FROM users WHERE id=?", u.ID).Scan(&credits, &reserved)
+	a.Store.Row(context.Background(), "SELECT COUNT(*) FROM credit_ledger WHERE user_id=? AND kind='debit'", u.ID).Scan(&debits)
+	if credits != 3 || reserved != 0 || debits != 0 {
+		t.Fatal(credits, reserved, debits)
+	}
+}
+
+func TestCrashRecoveryPreservesVerifiedDestination(t *testing.T) {
+	a := testApp(t, true)
+	u, token := accountUser(t, a, "USER")
+	b := previewBatch(t, a, u, token)
+	w := request(a, "POST", "/api/conversions/"+b.ID+"/confirm", receipt(b), u, token, ID())
+	if w.Code != 202 {
+		t.Fatal(w.Code, w.Body)
+	}
+	ctx := context.Background()
+	saved := Generated{Version: "1", Destination: "demo-south", IsMock: true, Status: "verified", Code: "DEMO-PRESERVED-RECEIPT", Verified: true, Count: 1}
+	// These are precisely the durable rows present after an interruption between
+	// destination verification and atomic batch/ledger completion.
+	a.Store.Exec(ctx, "UPDATE jobs SET status='running' WHERE batch_id=?", b.ID)
+	a.Store.Exec(ctx, "UPDATE conversion_batches SET status='running' WHERE id=?", b.ID)
+	a.Store.Exec(ctx, "UPDATE conversion_destinations SET status='verified',result=? WHERE batch_id=? AND destination='demo-south'", JSON(saved), b.ID)
+	a.StartWorkers()
+	deadline := time.Now().Add(5 * time.Second)
+	for time.Now().Before(deadline) {
+		b, _ = a.load(ctx, b.ID, u.ID)
+		if b.Status == "complete" {
+			break
+		}
+		time.Sleep(20 * time.Millisecond)
+	}
+	if b.Status != "complete" || b.Result["demo-south"].Code != saved.Code {
+		t.Fatal("verified peer was regenerated or lost", b.Status, b.Result)
+	}
+	var debits int
+	a.Store.Row(ctx, "SELECT COUNT(*) FROM credit_ledger WHERE user_id=? AND kind='debit' AND mode='demo'", u.ID).Scan(&debits)
+	if debits != 1 {
+		t.Fatal("recovery duplicated or lost debit", debits)
+	}
+}
+
+func TestBootstrapOwnerHasSeparatePublicPasswordPolicy(t *testing.T) {
+	a := testApp(t, true)
+	ctx := context.Background()
+	if _, err := a.CreateUser(ctx, "short-public@example.test", "Member", "dev-pass", "USER"); err == nil {
+		t.Fatal("public signup accepted short password")
+	}
+	id, err := a.BootstrapOwner(ctx, "owner-policy@example.test", "Owner", "dev-pass")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var role string
+	a.Store.Row(ctx, "SELECT role FROM users WHERE id=?", id).Scan(&role)
+	if role != "SUPER_ADMIN" {
+		t.Fatal(role)
+	}
+	if _, err = a.BootstrapOwner(ctx, "other-owner@example.test", "Owner", "another-dev-password"); err == nil {
+		t.Fatal("bootstrap created a second initial owner")
+	}
+}

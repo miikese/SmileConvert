@@ -27,7 +27,7 @@ Create the first super-admin without a bundled/default password:
 .venv/bin/python scripts/bootstrap-owner.py
 ```
 
-Passwords are read privately and sent through stdin. Bootstrap cannot replace an existing owner. ADMIN can support ordinary users, draft plans, and send in-app announcements. SUPER_ADMIN approves role changes, credit adjustments, published prices, manual subscriptions and regional adapter controls. No API can remove the final enabled super-admin or change the acting administrator's own access.
+Passwords are read privately and sent through stdin. The local bootstrap accepts 8–72 UTF-8 bytes; public signup requires 12–72. Bootstrap cannot replace an existing owner. ADMIN can support ordinary users, draft plans, and send in-app announcements. SUPER_ADMIN approves role changes, credit adjustments, published prices, manual subscriptions and regional adapter controls. No API can remove the final enabled super-admin or change the acting administrator's own access.
 
 ## Architecture
 

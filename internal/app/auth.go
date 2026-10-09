@@ -36,9 +36,17 @@ func validEmail(email string) bool {
 	return err == nil && m.Address == email && len(email) <= 254
 }
 func (a *App) CreateUser(ctx context.Context, email, name, password, role string) (string, error) {
+	return a.createUser(ctx, email, name, password, role, 12)
+}
+
+// BootstrapOwner is available only to the local CLI. The public signup policy is unchanged.
+func (a *App) BootstrapOwner(ctx context.Context, email, name, password string) (string, error) {
+	return a.createUser(ctx, email, name, password, "SUPER_ADMIN", 8)
+}
+func (a *App) createUser(ctx context.Context, email, name, password, role string, minimum int) (string, error) {
 	email = strings.ToLower(strings.TrimSpace(email))
 	name = strings.TrimSpace(name)
-	if !validEmail(email) || len(name) < 1 || len(name) > 100 || len(password) < 12 || len(password) > 72 {
+	if !validEmail(email) || len(name) < 1 || len(name) > 100 || len(password) < minimum || len(password) > 72 {
 		return "", errors.New("INVALID_ACCOUNT")
 	}
 	if role != "USER" && role != "ADMIN" && role != "SUPER_ADMIN" {
