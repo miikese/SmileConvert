@@ -1,0 +1,35 @@
+name: SmartConvert verification
+on: [push, pull_request]
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16.15-alpine
+        env:
+          POSTGRES_USER: smartconvert
+          POSTGRES_PASSWORD: isolated-ci-password
+          POSTGRES_DB: smartconvert_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd 'pg_isready -U smartconvert -d smartconvert_test'
+          --health-interval 10s --health-timeout 5s --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: {go-version: '1.26.8'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: ./scripts/setup-dev.sh
+      - run: make test
+      - run: make test-postgres
+        env:
+          SMARTCONVERT_TEST_DATABASE: postgres://smartconvert:isolated-ci-password@127.0.0.1:5432/smartconvert_test?sslmode=disable
+      - run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - run: createdb -h 127.0.0.1 -U smartconvert smartconvert_integration
+        env: {PGPASSWORD: isolated-ci-password}
+      - run: .venv/bin/python scripts/integration.py
+        env:
+          SMARTCONVERT_INTEGRATION_DATABASE: postgres://smartconvert:isolated-ci-password@127.0.0.1:5432/smartconvert_integration?sslmode=disable
+      - run: make browser-test
+        env: {BROWSER_PATH: /usr/bin/google-chrome}

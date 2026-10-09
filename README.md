@@ -11,6 +11,8 @@ A booking-slip translation workspace built with **Go + Python + vanilla HTML/CSS
 Prerequisites: Linux or macOS, Go 1.26+, Python 3.12+ with `venv`/pip. The local mock engine needs no paid API or partner account.
 
 ```sh
+git clone https://github.com/miikese/smartconvert.git
+cd smartconvert
 ./scripts/setup-dev.sh
 make dev
 ```

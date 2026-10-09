@@ -1,0 +1,50 @@
+[
+  {
+    "id": "sel-1",
+    "sport": "football",
+    "competition": "Premier League",
+    "home": "Manchester United FC",
+    "away": "Arsenal FC",
+    "start": "2030-11-12T18:00:00Z",
+    "event_id": "fixture-1",
+    "provenance": "demo-north fixture",
+    "period": "full_time",
+    "market": "1X2",
+    "side": "home",
+    "line": null,
+    "settlement": "90min_push_void",
+    "odds": "1.80"
+  },
+  {
+    "id": "sel-2",
+    "sport": "football",
+    "competition": "Premier League",
+    "home": "Chelsea FC",
+    "away": "Liverpool FC",
+    "start": "2030-11-12T18:00:00Z",
+    "event_id": "fixture-2",
+    "provenance": "demo-north fixture",
+    "period": "full_time",
+    "market": "totals",
+    "side": "over",
+    "line": "2.5",
+    "settlement": "90min_push_void",
+    "odds": "1.80"
+  },
+  {
+    "id": "sel-3",
+    "sport": "football",
+    "competition": "Premier League",
+    "home": "Tottenham Hotspur",
+    "away": "Everton",
+    "start": "2030-11-12T18:00:00Z",
+    "event_id": "fixture-3",
+    "provenance": "demo-north fixture",
+    "period": "full_time",
+    "market": "btts",
+    "side": "yes",
+    "line": null,
+    "settlement": "90min_push_void",
+    "odds": "1.80"
+  }
+]

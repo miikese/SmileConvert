@@ -1,0 +1,9 @@
+[
+ {"field":"home","value":"Manchester United U21","reason":"youth team identity"},
+ {"field":"home","value":"Manchester United Women","reason":"women team identity"},
+ {"field":"home","value":"Manchester United B","reason":"reserve team identity"},
+ {"field":"period","value":"first_half","reason":"different period"},
+ {"field":"market","value":"european_handicap","reason":"different settlement convention"},
+ {"field":"side","value":"away","reason":"different outcome side"},
+ {"field":"settlement","value":null,"reason":"unknown settlement rules"}
+]
