@@ -1,0 +1,72 @@
+# SmartConvert
+
+A booking-slip translation workspace built with **Go + Python + vanilla HTML/CSS/JavaScript**. Inspect → compare → confirm → export. Go owns accounts, authorization, subscriptions, credit accounting, notifications and the database. Private FastAPI performs semantic matching and fixture adapter operations.
+
+**The working integrations are fictitious demo bookmakers. No real bookmaker export, live payment processing, or real email delivery is configured.** Generated fixture codes always start with `DEMO-`, can be imported again, and are verified against the chosen selections. The application never places bets.
+
+![SmartConvert local interface](docs/preview.png)
+
+## Run locally
+
+Prerequisites: Linux or macOS, Go 1.26+, Python 3.12+ with `venv`/pip. The local mock engine needs no paid API or partner account.
+
+```sh
+./scripts/setup-dev.sh
+make dev
+```
+
+Open **http://localhost:8090**. Register your own account, open Workspace, select **Use example code**, and compare Demo South and Demo West. Demo South contains a spelling difference requiring review. Demo West deliberately changes a totals line: that item is blocked. Explicitly confirm excluded selections before exporting a partial slip.
+
+`make dev` starts both services, waits for engine readiness, forwards termination, and stops both when either exits. Use `.venv/bin/python scripts/dev.py --detach` for a detached local run; private logs and the launcher PID live in `.runtime/`. Stop the launcher with `kill "$(cat .runtime/pid)"` only after verifying that it is your running `scripts/dev.py` process. Local ports are 8090 (Go) and 8091 (private Python); they do not replace other projects running on 8080.
+
+Create the first super-admin without a bundled/default password:
+
+```sh
+.venv/bin/python scripts/bootstrap-owner.py
+```
+
+Passwords are read privately and sent through stdin. Bootstrap cannot replace an existing owner. ADMIN can support ordinary users, draft plans, and send in-app announcements. SUPER_ADMIN approves role changes, credit adjustments, published prices, manual subscriptions and regional adapter controls. No API can remove the final enabled super-admin or change the acting administrator's own access.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  UI[HTML / CSS / JavaScript] --> Go[Go public application]
+  Go -->|authenticated internal v1 API| Python[Private FastAPI engine]
+  Go --> DB[(PostgreSQL production / SQLite local)]
+  Python --> Demo[Fictitious fixture adapters]
+```
+
+There are two application processes, one authoritative schema, no Redis, and no message broker. Python receives no database or payment credentials. Go uses versioned migrations, bounded database connections, two durable job workers by default, same-origin cookie sessions, CSRF checks, password hashing with bcrypt cost 12, request limits, peer/account rate limits, and security headers. Exact monetary values use integer minor units; NGN and USD are configured independently. Existing subscriptions keep the purchased price ID and amount.
+
+A saved preview expires after 15 minutes. Confirmation references its exact hash, rechecks availability, validates the server-stored candidate meanings, and records selected/excluded items and reviewed ambiguities. Deterministic demo generation is idempotent and verified by re-import. Retry preserves verified destination results. An unknown real provider outcome retains its reservation and moves to support instead of automatically creating another code; no real reconciliation adapter is currently installed.
+
+Matching uses verified fixture aliases and RapidFuzz. Protected team qualifiers (Women, U21, B, reserves), home/away orientation, sport, competition, event time, period, market, outcome side, exact decimal lines and settlement meaning are checked before acceptance. Scores are provisional compatibility heuristics, not predictions or probabilities. Altered lines cannot be approved as equivalent. No cross-family alternative market is offered without proof of settlement equivalence; the results contract reserves a separate alternatives array.
+
+## Credits and payments
+
+New accounts receive three **successful real conversion batches**, not three destinations. Confirmation reserves one eligible allowance atomically; a verified result at any destination finalizes one debit in the same transaction as the saved batch result. Definite failure releases the reservation. Preview, cancellation, and unresolved review do not debit a credit. Demo exports use a separate ledger and never consume a real allowance or activate a paid plan.
+
+Paid checkout is disabled. A disabled provider interface, local test provider and signed **test-only** webhook exercise quote validation, event deduplication, replay limits, ordering, failure and refund handling. Manual administrative subscription grants are clearly identified separately from payments. There is no Stripe/Paystack/Flutterwave or other production provider implementation.
+
+## Verify
+
+```sh
+make test                 # Go race tests, Python tests, real Go→Python integration
+make browser-test         # Installed Chrome: BROWSER_PATH may override its path
+SMARTCONVERT_TEST_DATABASE='postgres://user:password@127.0.0.1:5432/isolated_test?sslmode=disable' make test-postgres
+# Use a NEW isolated database for the full PostgreSQL integration run:
+SMARTCONVERT_INTEGRATION_DATABASE='postgres://user:password@127.0.0.1:5432/isolated_integration?sslmode=disable' .venv/bin/python scripts/integration.py
+```
+
+Integration/browser checks create temporary accounts and services in an isolated SQLite database by default. Never point a test at production. Browser checks use the existing Chrome executable, not an additional browser download. [Delivery evidence](docs/DELIVERY_REPORT.md) distinguishes tested features from mocked, unavailable and unverified capabilities.
+
+## Production preparation
+
+Set private `ENGINE_SECRET`, `POSTGRES_PASSWORD`, and exact HTTPS `APP_ORIGIN` in the ignored `.env`; URL-encode special characters in the database password when used in a DSN. Then `docker compose up --build -d` builds Go, private Python, and PostgreSQL. Publish only Go through an HTTPS reverse proxy; Python and PostgreSQL have no published ports. Production mode refuses SQLite, test payments, and the development mailbox. Do not publish port 8091 or a development configuration.
+
+Compose includes health checks, persistence, restart policy, a migration-before-serving path, non-root application users, process shutdown and conservative resource ceilings. These ceilings are configuration defaults, not measured production capacity. Container builds and HTTPS deployment require separate host validation; this local delivery does not claim production deployment. `deploy/smartconvert.service` is a single-host process-manager example; adjust paths and install dependencies before use.
+
+Back up SQLite with `scripts/backup.py source.sqlite new-snapshot.sqlite`. For PostgreSQL use `docker compose exec -T db pg_dump -U smartconvert -Fc smartconvert > backup.dump` into a private directory, and restore into a separate database with `pg_restore` before considering replacement. Preserve the engine secret to keep generated mock codes importable. See [RUNNING_RULES](RUNNING_RULES.md) for recovery, retention, security boundaries and operation.
+
+The preserved requirements are [MASTER_PROMPT.md](MASTER_PROMPT.md) and [the supplied architecture update](docs/ARCHITECTURE_UPDATE.md). [Requirements coverage](docs/REQUIREMENTS.md) records their reconciliation and verification.
