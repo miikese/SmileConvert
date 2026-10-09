@@ -13,8 +13,8 @@ Prerequisites: Linux or macOS, Go 1.26+, Python 3.12+ with `venv`/pip. The local
 ```sh
 git clone https://github.com/miikese/SmileConvert.git
 cd SmileConvert
-./scripts/setup-dev.sh
-make dev
+./scripts/setup-local.sh
+./scripts/run-local.sh
 ```
 
 Open **http://localhost:8090**. The workspace opens in **Real bookmakers** mode, where unverified brands cannot be selected. Register your own account, open Workspace, select **Use example code** to explicitly enter test mode, and compare Demo South and Demo West. Demo South contains a spelling difference requiring review. Demo West deliberately changes a totals line: that item is blocked. Demo View exercises the matched-selections fallback without generating a code. Explicitly confirm excluded selections before exporting a partial slip.
@@ -82,3 +82,11 @@ The existing project was found and preserved; no file-format or currency convers
 Football.com, Bet9ja, SportyBet, 1xBet, BetKing, MSport, Betway and Bet365 are listed individually as **unavailable**. A super-admin cannot enable an uninstalled brand. `XB979957` has not been retrieved or converted; using it with Football.com returns `ADAPTER_UNAVAILABLE` and consumes no allowance. There is no authorized live adapter to enable today.
 
 [Bookmaker investigation and access requirements](docs/BOOKMAKER_INTEGRATIONS.md) records primary sources and the exact remaining prerequisites. [Requirements audit](docs/CURRENT_REQUIREMENTS.md) distinguishes implemented business features from external blockers. Source goes to the private `miikese/SmileConvert` repository; account databases, credentials and owner-transfer bundles remain private.
+
+## Expanded multi-provider platform
+
+The latest requirements are preserved in [EXPANSION_MASTER_PROMPT.md](docs/EXPANSION_MASTER_PROMPT.md). The database registry includes **104 real-brand research records plus four fictitious demo adapters**, with separate country/provider capability records. Admins can search the registry, configure providers, manage usage limits and reminders, edit plan terms and renew manual entitlements. Future registrations initially receive three successful live batch credits; a super-admin can change that limit without resetting existing balances. Convert-to-all resolves compatible destinations on the server and displays its maximum charge before confirmation. Demos and matched-selection-only output use no live credits.
+
+Run `./scripts/doctor.sh` for private configuration and port diagnostics, or `./scripts/test-integrations.sh` for local verification. Existing services are preserved if configured ports are occupied. `./scripts/run-local.sh --detach`, `--stop` and `--restart --detach` manage only this project's launcher.
+
+[Research](INTEGRATION_RESEARCH.md), [bookmaker status](BOOKMAKER_STATUS.md), [authorized integration instructions](docs/AUTHORIZED_ADAPTERS.md) and [delivery report](docs/EXPANSION_REPORT.md) distinguish implemented local functionality from external access blockers. BetRelay, Betloy and MyBetCode API clients are provided, but **no bookmaker has been independently verified live in this delivery**. Provider success JSON, public listings and sandbox data never enable a bookmaker automatically. Configure authorized gateway access and run the explicit live verifier before advertising support. Live payments and real email remain inactive.

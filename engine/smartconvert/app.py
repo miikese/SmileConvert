@@ -5,8 +5,12 @@ from fastapi.responses import JSONResponse
 from .models import PreviewRequest, GenerateRequest, ParseRequest, HealthReply, PreviewReply, GenerateReply, ParseReply
 from .adapters import adapter, health
 from .matching import match
+from .providers import ProviderClient, provider_status
+from concurrent.futures import ThreadPoolExecutor
+from pydantic import BaseModel, ConfigDict
+from typing import Literal
 
-if len(os.getenv('ENGINE_SECRET', '')) < 32:
+if len(os.getenv('ENGINE_SECRET', '')) < 32 or 'replace-with' in os.getenv('ENGINE_SECRET', ''):
     raise RuntimeError('ENGINE_SECRET must contain at least 32 characters')
 
 app = FastAPI(title='SmartConvert private engine', version='1', docs_url=None, redoc_url=None)
@@ -35,7 +39,7 @@ def authenticate(authorization: str = Header(default='')):
 async def value_error(request, exc):
     error = str(exc)
     if error not in {'ADAPTER_UNAVAILABLE', 'INVALID_BOOKING_CODE', 'VERIFICATION_FAILED', 'MEANING_CHANGED',
-                     'IMPORT_UNAVAILABLE', 'EXPORT_UNAVAILABLE', 'MIXED_ADAPTER_MODES'}:
+                     'IMPORT_UNAVAILABLE', 'EXPORT_UNAVAILABLE', 'MIXED_ADAPTER_MODES', 'PROVIDER_KEY_REQUIRED', 'PROVIDER_UNAVAILABLE', 'PROVIDER_RATE_LIMITED', 'PROVIDER_INVALID_RESPONSE', 'PROVIDER_AUTH_FAILED', 'PROVIDER_PERMISSION_REQUIRED', 'PROVIDER_OUTCOME_UNKNOWN', 'LIVE_VERIFICATION_REQUIRED'}:
         error = 'INVALID_REQUEST'
     return JSONResponse({'error': error, 'version': '1'}, status_code=422)
 
@@ -45,11 +49,11 @@ def liveness():
 
 @app.get('/internal/v1/health', response_model=HealthReply, dependencies=[Depends(authenticate)])
 def capabilities():
-    return {'version': '1', 'adapters': health()}
+    return {'version': '1', 'adapters': health(), 'providers': provider_status()}
 
 @app.post('/internal/v1/parse', response_model=ParseReply, dependencies=[Depends(authenticate)])
 def parse(req: ParseRequest):
-    if not adapter(req.source).import_capable:
+    if not adapter(req.source).health_check()['import_capable']:
         raise ValueError('IMPORT_UNAVAILABLE')
     return {'version': '1', 'selections': [s.model_dump(mode='json') for s in adapter(req.source).parse_code(req.code)]}
 
@@ -58,18 +62,25 @@ def preview(req: PreviewRequest):
     if len(set(req.destinations)) != len(req.destinations) or req.source in req.destinations:
         raise ValueError('INVALID_REQUEST')
     source = adapter(req.source)
-    if not source.import_capable:
+    if not source.health_check()['import_capable']:
         raise ValueError('IMPORT_UNAVAILABLE')
     original = source.parse_code(req.code)
-    destinations = []
-    for identifier in req.destinations:
-        target = adapter(identifier)
-        if not target.matching_capable:
-            raise ValueError('ADAPTER_UNAVAILABLE')
-        if (source.status == 'mock') != (target.status == 'mock'):
-            raise ValueError('MIXED_ADAPTER_MODES')
-        items = [match(s, target.find_candidates(s)) for s in original]
-        destinations.append({'id': identifier, 'name': identifier.replace('-', ' ').title(), 'is_mock': target.status == 'mock', 'items': items})
+    def destination(identifier):
+        try:
+            target = adapter(identifier)
+            if not target.health_check()['matching_capable']:
+                raise ValueError('ADAPTER_UNAVAILABLE')
+            if (source.status == 'mock') != (target.status == 'mock'):
+                raise ValueError('MIXED_ADAPTER_MODES')
+            items = [match(s, target.find_candidates(s)) for s in original]
+            return {'id': identifier, 'name': identifier.replace('-', ' ').title(), 'is_mock': target.status == 'mock', 'items': items, 'export_capable': target.health_check()['export_capable']}
+        except ValueError as exc:
+            if str(exc) == 'MIXED_ADAPTER_MODES':
+                raise
+            return {'id': identifier, 'name': identifier.replace('-', ' ').title(), 'is_mock': source.status == 'mock',
+                    'items': [match(s, []) for s in original], 'error': 'DESTINATION_UNAVAILABLE', 'export_capable': False}
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        destinations = list(pool.map(destination, req.destinations))
     return {'version': '1', 'batch_id': req.batch_id, 'is_mock': source.status == 'mock', 'original': [s.model_dump(mode='json') for s in original], 'destinations': destinations}
 
 @app.post('/internal/v1/generate', response_model=GenerateReply, dependencies=[Depends(authenticate)])
@@ -80,8 +91,8 @@ def generate(req: GenerateRequest):
     for s in req.selections:
         if not s.provenance.startswith(req.destination):
             raise ValueError('MEANING_CHANGED')
-    if not target.export_capable:
-        if not target.matching_capable:
+    if not target.health_check()['export_capable']:
+        if not target.health_check()['matching_capable']:
             raise ValueError('EXPORT_UNAVAILABLE')
         # Recheck matches against current destination data. Never invent an output code.
         for s in req.selections:
@@ -94,3 +105,16 @@ def generate(req: GenerateRequest):
     code = target.generate_code(req.selections, req.operation_id)
     return {'version': '1', 'destination': req.destination, 'is_mock': target.status == 'mock', 'status': 'verified',
             'code': code, 'verified': True, 'selection_count': len(req.selections)}
+
+class ProviderDiscoveryRequest(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    provider: Literal['betrelay', 'betloy', 'mybetcode']
+    environment: Literal['sandbox', 'live'] = 'sandbox'
+
+@app.post('/internal/v1/providers/discover', dependencies=[Depends(authenticate)])
+def discover(req: ProviderDiscoveryRequest):
+    client = ProviderClient(req.provider, req.environment)
+    try:
+        return {'version': '1', 'provider': req.provider, 'source': client.base + '/bookmakers', 'bookmakers': client.catalogue()}
+    finally:
+        client.close()

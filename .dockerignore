@@ -11,3 +11,6 @@ test-results
 
 owner-transfer*.json
 *.owner-transfer.json
+
+*adapter-private*.json
+*.integration-evidence.json

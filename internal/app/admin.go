@@ -55,6 +55,11 @@ func (a *App) adminOverview(w http.ResponseWriter, r *http.Request) {
 	plans, _ := a.plans(r.Context(), true)
 	var health Health
 	engineErr := a.Engine.Call(r.Context(), "health", nil, &health)
+	health, err = a.registeredHealth(r.Context(), health)
+	if err != nil {
+		fail(w, 503, "DATABASE_UNAVAILABLE", "Bookmaker registry unavailable.")
+		return
+	}
 	audit := []map[string]string{}
 	rows, err = a.Store.Rows(r.Context(), "SELECT actor_id,action,target_id,request_id,before_value,after_value,created_at FROM audit_log ORDER BY created_at DESC LIMIT 100")
 	if err == nil {
@@ -93,7 +98,9 @@ func (a *App) adminOverview(w http.ResponseWriter, r *http.Request) {
 		}
 		rows.Close()
 	}
-	reply(w, 200, map[string]any{"subscriptions": subscriptions, "users": users, "plans": plans, "adapters": health.Adapters, "adapter_config": configs, "engine_available": engineErr == nil, "audit": audit, "test_payments_enabled": a.Config.TestPayments})
+	settings, _ := a.systemSettings(r.Context())
+	books, _ := a.bookmakers(r.Context())
+	reply(w, 200, map[string]any{"settings": settings, "bookmakers": books, "provider_config": a.providerConfigurations(r.Context()), "providers": health.Providers, "analytics": a.analytics(r.Context()), "subscriptions": subscriptions, "users": users, "plans": plans, "adapters": health.Adapters, "adapter_config": configs, "engine_available": engineErr == nil, "audit": audit, "test_payments_enabled": a.Config.TestPayments})
 }
 func (a *App) adminUser(w http.ResponseWriter, r *http.Request) {
 	var in struct {
@@ -184,6 +191,7 @@ func (a *App) adminUser(w http.ResponseWriter, r *http.Request) {
 }
 func (a *App) adminPlan(w http.ResponseWriter, r *http.Request) {
 	var in struct {
+		ID          string `json:"id"`
 		Name        string `json:"name"`
 		Description string `json:"description"`
 		Period      string `json:"billing_period"`
@@ -199,13 +207,35 @@ func (a *App) adminPlan(w http.ResponseWriter, r *http.Request) {
 		fail(w, 422, "INVALID_PLAN", "Check the plan terms and independent prices.")
 		return
 	}
-	id := ID()
+	id := in.ID
+	if id == "" {
+		id = ID()
+	}
 	tx, err := a.Store.DB.BeginTx(r.Context(), nil)
 	if err != nil {
 		fail(w, 503, "DATABASE_UNAVAILABLE", "Please try again.")
 		return
 	}
 	defer tx.Rollback()
+
+	if in.ID != "" {
+		var oldName, oldDescription, oldPeriod string
+		var oldDays, oldConversions int
+		if tx.QueryRowContext(r.Context(), a.Store.Q("SELECT name,description,billing_period,duration_days,conversions FROM plans WHERE id=?"), id).Scan(&oldName, &oldDescription, &oldPeriod, &oldDays, &oldConversions) != nil {
+			fail(w, 404, "NOT_FOUND", "Plan not found.")
+			return
+		}
+		_, err = tx.ExecContext(r.Context(), a.Store.Q("UPDATE plans SET name=?,description=?,billing_period=?,duration_days=?,conversions=? WHERE id=?"), in.Name, in.Description, in.Period, in.Days, in.Conversions, id)
+		if err == nil {
+			err = a.audit(r.Context(), tx, current(r).ID, "plan.terms_update", id, w.Header().Get("X-Request-ID"), map[string]any{"name": oldName, "description": oldDescription, "billing_period": oldPeriod, "duration_days": oldDays, "conversions": oldConversions}, in)
+		}
+		if err != nil || tx.Commit() != nil {
+			fail(w, 503, "DATABASE_UNAVAILABLE", "Please try again.")
+			return
+		}
+		reply(w, 200, map[string]string{"id": id, "status": "updated"})
+		return
+	}
 	_, err = tx.ExecContext(r.Context(), a.Store.Q("INSERT INTO plans(id,name,description,billing_period,duration_days,conversions) VALUES(?,?,?,?,?,?)"), id, in.Name, in.Description, in.Period, in.Days, in.Conversions)
 	for currency, amount := range map[string]int64{"NGN": in.NGN, "USD": in.USD} {
 		if err != nil {
@@ -288,6 +318,7 @@ func (a *App) adminSubscription(w http.ResponseWriter, r *http.Request) {
 		Currency     string `json:"currency"`
 		Status       string `json:"status"`
 		Subscription string `json:"subscription_id"`
+		Renew        bool   `json:"renew"`
 	}
 	if !decode(w, r, &in) {
 		return
@@ -322,8 +353,40 @@ func (a *App) adminSubscription(w http.ResponseWriter, r *http.Request) {
 			fail(w, 404, "NOT_FOUND", "Subscription not found.")
 			return
 		}
+
 		before = old
-		_, err = tx.ExecContext(r.Context(), a.Store.Q("UPDATE subscriptions SET status=? WHERE id=?"), in.Status, id)
+		if in.Renew {
+			if in.Status != "ACTIVE" {
+				fail(w, 422, "INVALID_RENEWAL", "Renewal must activate the entitlement.")
+				return
+			}
+			var plan, currency string
+			var reserved int
+			var expiry int64
+			if tx.QueryRowContext(r.Context(), a.Store.Q("SELECT plan_id,currency,reserved,expires_at FROM subscriptions WHERE id=?"), id).Scan(&plan, &currency, &reserved, &expiry) != nil {
+				fail(w, 404, "NOT_FOUND", "Subscription not found.")
+				return
+			}
+			if reserved != 0 {
+				fail(w, 409, "ALLOWANCE_RESERVED", "Finish pending conversions before renewing this entitlement.")
+				return
+			}
+			var price string
+			var amount int64
+			var days, credits int
+			if tx.QueryRowContext(r.Context(), a.Store.Q("SELECT r.id,r.amount,p.duration_days,p.conversions FROM prices r JOIN plans p ON p.id=r.plan_id WHERE p.id=? AND r.currency=? AND p.enabled=1 AND r.published=1 ORDER BY r.version DESC LIMIT 1"), plan, currency).Scan(&price, &amount, &days, &credits) != nil {
+				fail(w, 422, "PLAN_UNAVAILABLE", "A published plan is required for renewal.")
+				return
+			}
+			base := time.Now().Unix()
+			if expiry > base {
+				base = expiry
+			}
+			_, err = tx.ExecContext(r.Context(), a.Store.Q("UPDATE subscriptions SET status='ACTIVE',price_id=?,amount=?,remaining=?,expires_at=? WHERE id=? AND reserved=0"), price, amount, credits, base+int64(days)*86400, id)
+		} else {
+			_, err = tx.ExecContext(r.Context(), a.Store.Q("UPDATE subscriptions SET status=? WHERE id=?"), in.Status, id)
+		}
+
 	}
 	if err == nil {
 		err = a.audit(r.Context(), tx, current(r).ID, "subscription.manual_grant_or_update", id, w.Header().Get("X-Request-ID"), before, in)
@@ -332,7 +395,13 @@ func (a *App) adminSubscription(w http.ResponseWriter, r *http.Request) {
 		fail(w, 503, "DATABASE_UNAVAILABLE", "Please try again.")
 		return
 	}
-	a.notify(r.Context(), in.User, "Subscription updated", "An administrator recorded a manual entitlement update. This is not payment verification.")
+	title := "Subscription updated"
+	if in.Renew {
+		title = "Subscription renewed"
+	} else if in.Status == "ACTIVE" {
+		title = "Subscription activated"
+	}
+	a.notify(r.Context(), in.User, title, "An administrator recorded a manual entitlement update. This is not payment verification.")
 	reply(w, 200, map[string]string{"id": id})
 }
 func (a *App) adminAdapter(w http.ResponseWriter, r *http.Request) {

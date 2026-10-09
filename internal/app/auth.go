@@ -6,6 +6,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"golang.org/x/crypto/bcrypt"
 	"io"
 	"net/http"
@@ -61,8 +62,12 @@ func (a *App) createUser(ctx context.Context, email, name, password, role string
 		return "", err
 	}
 	defer tx.Rollback()
+	var freeLimit int
+	if err = tx.QueryRowContext(ctx, "SELECT free_limit FROM application_settings WHERE id=1").Scan(&freeLimit); err != nil {
+		return "", err
+	}
 	id := ID()
-	_, err = tx.ExecContext(ctx, a.Store.Q("INSERT INTO users(id,email,name,password_hash,role,created_at) VALUES(?,?,?,?,?,?)"), id, email, name, string(hash), role, Now())
+	_, err = tx.ExecContext(ctx, a.Store.Q("INSERT INTO users(id,email,name,password_hash,role,real_credits,created_at) VALUES(?,?,?,?,?,?,?)"), id, email, name, string(hash), role, freeLimit, Now())
 	if err != nil {
 		return "", errors.New("ACCOUNT_UNAVAILABLE")
 	}
@@ -71,11 +76,11 @@ func (a *App) createUser(ctx context.Context, email, name, password, role string
 			return "", errors.New("BOOTSTRAP_ALREADY_USED")
 		}
 	}
-	_, err = tx.ExecContext(ctx, a.Store.Q("INSERT INTO credit_ledger(id,user_id,batch_id,kind,mode,amount,created_at) VALUES(?,?,?,'grant','real',3,?)"), ID(), id, "signup-"+id, Now())
+	_, err = tx.ExecContext(ctx, a.Store.Q("INSERT INTO credit_ledger(id,user_id,batch_id,kind,mode,amount,created_at) VALUES(?,?,?,'grant','real',?,?)"), ID(), id, "signup-"+id, freeLimit, Now())
 	if err != nil {
 		return "", err
 	}
-	_, err = tx.ExecContext(ctx, a.Store.Q("INSERT INTO notifications(id,user_id,title,body,created_at) VALUES(?,?,?,?,?)"), ID(), id, "Welcome to SmartConvert", "You have three free real conversion batches. Demo exports are recorded separately and never use these credits.", Now())
+	_, err = tx.ExecContext(ctx, a.Store.Q("INSERT INTO notifications(id,user_id,title,body,created_at) VALUES(?,?,?,?,?)"), ID(), id, "Welcome to SmartConvert", fmt.Sprintf("You have %d free successful live conversion batches. Demo exports never use these credits.", freeLimit), Now())
 	if err != nil {
 		return "", err
 	}

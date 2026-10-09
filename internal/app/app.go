@@ -71,7 +71,7 @@ type App struct {
 }
 
 func New(c Config) (*App, error) {
-	if len(c.EngineSecret) < 32 {
+	if len(c.EngineSecret) < 32 || strings.Contains(c.EngineSecret, "replace-with") {
 		return nil, errors.New("ENGINE_SECRET must be at least 32 characters")
 	}
 	u, err := url.Parse(c.EngineURL)
@@ -152,6 +152,10 @@ func (a *App) Handler() http.Handler {
 	mux.HandleFunc("POST /api/admin/subscriptions", a.adminSubscription)
 	mux.HandleFunc("POST /api/admin/adapters", a.adminAdapter)
 	mux.HandleFunc("POST /api/admin/announcements", a.announce)
+	mux.HandleFunc("POST /api/admin/system-settings", a.adminSystemSettings)
+	mux.HandleFunc("POST /api/admin/bookmakers", a.adminBookmaker)
+	mux.HandleFunc("POST /api/admin/providers", a.adminProviders)
+	mux.HandleFunc("POST /api/admin/providers/{id}/discover", a.discoverProvider)
 	mux.HandleFunc("POST /api/payment/webhook", a.webhook)
 	static, _ := fs.Sub(web.Files, ".")
 	assets := http.FileServer(http.FS(static))
@@ -210,6 +214,11 @@ func (a *App) public(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		health = Health{Version: "1", Adapters: []Adapter{}}
 	}
+	health, registryErr := a.registeredHealth(r.Context(), health)
+	if registryErr != nil {
+		fail(w, 503, "DATABASE_UNAVAILABLE", "Bookmaker registry is unavailable.")
+		return
+	}
 	for i := range health.Adapters {
 		var enabled int
 		var regions string
@@ -226,7 +235,13 @@ func (a *App) public(w http.ResponseWriter, r *http.Request) {
 		fail(w, 503, "DATABASE_UNAVAILABLE", "Pricing is temporarily unavailable.")
 		return
 	}
-	reply(w, 200, map[string]any{"adapters": health.Adapters, "engine_available": err == nil, "plans": plans, "checkout_enabled": false, "demo_code": "DEMO-NORTH-START", "age_notice": "18+ • Please gamble responsibly. SmartConvert does not place bets."})
+	settings, settingsErr := a.systemSettings(r.Context())
+	if settingsErr != nil {
+		fail(w, 503, "DATABASE_UNAVAILABLE", "System settings unavailable.")
+		return
+	}
+	books, _ := a.bookmakers(r.Context())
+	reply(w, 200, map[string]any{"free_limit": settings.FreeLimit, "max_destinations": settings.MaxDestinations, "bookmakers": books, "adapters": health.Adapters, "engine_available": err == nil, "plans": plans, "checkout_enabled": false, "demo_code": "DEMO-NORTH-START", "age_notice": "18+ • Please gamble responsibly. SmartConvert does not place bets."})
 }
 func (a *App) notify(ctx context.Context, user, title, body string) error {
 	tx, err := a.Store.DB.BeginTx(ctx, nil)

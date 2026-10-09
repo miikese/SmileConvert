@@ -28,11 +28,14 @@ type Selection struct {
 	Line        *string `json:"line"`
 	Settlement  *string `json:"settlement"`
 	Odds        string  `json:"odds"`
+	Subject     string  `json:"subject,omitempty"`
+	Statistic   string  `json:"statistic,omitempty"`
 }
 type Item struct {
 	Original     Selection          `json:"original"`
 	Candidate    *Selection         `json:"candidate"`
 	Decision     string             `json:"decision"`
+	Band         string             `json:"confidence_band,omitempty"`
 	Confidence   float64            `json:"confidence"`
 	Components   map[string]float64 `json:"components"`
 	Matched      []string           `json:"matched_fields"`
@@ -42,10 +45,12 @@ type Item struct {
 	Provenance   string             `json:"provenance"`
 }
 type Destination struct {
-	ID     string `json:"id"`
-	Name   string `json:"name"`
-	IsMock bool   `json:"is_mock"`
-	Items  []Item `json:"items"`
+	ID          string `json:"id"`
+	Name        string `json:"name"`
+	IsMock      bool   `json:"is_mock"`
+	Items       []Item `json:"items"`
+	Error       string `json:"error,omitempty"`
+	CodeCapable *bool  `json:"export_capable,omitempty"`
 }
 type Preview struct {
 	Version      string        `json:"version"`
@@ -78,8 +83,9 @@ type Adapter struct {
 	Note    string   `json:"note"`
 }
 type Health struct {
-	Version  string    `json:"version"`
-	Adapters []Adapter `json:"adapters"`
+	Version   string           `json:"version"`
+	Adapters  []Adapter        `json:"adapters"`
+	Providers []ProviderStatus `json:"providers,omitempty"`
 }
 type Engine struct {
 	URL, Secret  string
@@ -145,7 +151,7 @@ func (e *Engine) Call(ctx context.Context, path string, input, output any) error
 		var rejected struct {
 			Error string `json:"error"`
 		}
-		if json.Unmarshal(b, &rejected) == nil && contains([]string{"ADAPTER_UNAVAILABLE", "INVALID_BOOKING_CODE", "VERIFICATION_FAILED", "MEANING_CHANGED", "IMPORT_UNAVAILABLE", "EXPORT_UNAVAILABLE", "MIXED_ADAPTER_MODES"}, rejected.Error) {
+		if json.Unmarshal(b, &rejected) == nil && contains([]string{"ADAPTER_UNAVAILABLE", "INVALID_BOOKING_CODE", "VERIFICATION_FAILED", "MEANING_CHANGED", "IMPORT_UNAVAILABLE", "EXPORT_UNAVAILABLE", "MIXED_ADAPTER_MODES", "PROVIDER_KEY_REQUIRED", "PROVIDER_UNAVAILABLE", "PROVIDER_RATE_LIMITED", "PROVIDER_INVALID_RESPONSE", "PROVIDER_AUTH_FAILED", "PROVIDER_PERMISSION_REQUIRED", "LIVE_VERIFICATION_REQUIRED", "PROVIDER_OUTCOME_UNKNOWN"}, rejected.Error) {
 			return fmt.Errorf("%s", rejected.Error)
 		}
 		return fmt.Errorf("ENGINE_REJECTED")

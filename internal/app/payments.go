@@ -16,6 +16,8 @@ import (
 type Quote struct {
 	Customer, Plan, Currency string
 	Amount                   int64
+	Kind                     string
+	AutoRenew                bool
 }
 type PaymentProvider interface {
 	Initialize(context.Context, Quote) (string, error)

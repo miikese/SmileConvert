@@ -13,3 +13,7 @@ test-results/
 # Private account transfer bundles, including password hashes.
 owner-transfer*.json
 *.owner-transfer.json
+
+# Private provider/gateway credentials, specifications and live evidence.
+*adapter-private*.json
+*.integration-evidence.json

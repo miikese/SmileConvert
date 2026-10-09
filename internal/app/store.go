@@ -13,6 +13,8 @@ import (
 	_ "modernc.org/sqlite"
 	"os"
 	"path/filepath"
+	"sort"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -43,6 +45,12 @@ func OpenStore(dsn string) (*Store, error) {
 	if err != nil {
 		return nil, err
 	}
+	success := false
+	defer func() {
+		if !success {
+			db.Close()
+		}
+	}()
 	db.SetMaxOpenConns(1)
 	if pg {
 		db.SetMaxOpenConns(8)
@@ -54,7 +62,6 @@ func OpenStore(dsn string) (*Store, error) {
 		db.Close()
 		return nil, err
 	}
-	raw, _ := migrations.Files.ReadFile("001_initial.sql")
 	tx, err := db.BeginTx(ctx, nil)
 	if err != nil {
 		db.Close()
@@ -66,19 +73,53 @@ func OpenStore(dsn string) (*Store, error) {
 			return nil, err
 		}
 	}
-	for _, statement := range strings.Split(string(raw), ";") {
-		if strings.TrimSpace(statement) != "" {
-			if _, err = tx.ExecContext(ctx, statement); err != nil {
-				tx.Rollback()
-				db.Close()
-				return nil, err
+	if _, err = tx.ExecContext(ctx, "CREATE TABLE IF NOT EXISTS schema_migrations (version INTEGER PRIMARY KEY)"); err != nil {
+		db.Close()
+		return nil, err
+	}
+	files, _ := migrations.Files.ReadDir(".")
+	sort.Slice(files, func(i, j int) bool { return files[i].Name() < files[j].Name() })
+	for _, file := range files {
+		if !strings.HasSuffix(file.Name(), ".sql") {
+			continue
+		}
+		version, e := strconv.Atoi(strings.SplitN(file.Name(), "_", 2)[0])
+		if e != nil {
+			return nil, e
+		}
+		var applied int
+		e = tx.QueryRowContext(ctx, s.Q("SELECT version FROM schema_migrations WHERE version=?"), version).Scan(&applied)
+		if e == nil {
+			continue
+		}
+		if e != sql.ErrNoRows {
+			return nil, e
+		}
+		raw, e := migrations.Files.ReadFile(file.Name())
+		if e != nil {
+			return nil, e
+		}
+		for _, statement := range strings.Split(string(raw), ";") {
+			if strings.TrimSpace(statement) != "" {
+				if _, err = tx.ExecContext(ctx, statement); err != nil {
+					tx.Rollback()
+					db.Close()
+					return nil, err
+				}
 			}
 		}
+		if _, err = tx.ExecContext(ctx, s.Q("INSERT INTO schema_migrations(version) VALUES(?) ON CONFLICT DO NOTHING"), version); err != nil {
+			return nil, err
+		}
+	}
+	if err = seedBookmakers(ctx, tx, s); err != nil {
+		return nil, err
 	}
 	if err = tx.Commit(); err != nil {
 		db.Close()
 		return nil, err
 	}
+	success = true
 	return s, nil
 }
 func (s *Store) Q(q string) string {

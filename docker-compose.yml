@@ -32,8 +32,18 @@ services:
       HIGH_CONFIDENCE: ${HIGH_CONFIDENCE:-97}
       REVIEW_CONFIDENCE: ${REVIEW_CONFIDENCE:-80}
       EVENT_TOLERANCE_SECONDS: ${EVENT_TOLERANCE_SECONDS:-300}
-    # Private network only; never publish this port.
-    networks: [internal]
+      BETRELAY_API_KEY: ${BETRELAY_API_KEY:-}
+      BETRELAY_ENVIRONMENT: ${BETRELAY_ENVIRONMENT:-sandbox}
+      BETRELAY_AUTHORIZED: ${BETRELAY_AUTHORIZED:-false}
+      BETLOY_API_KEY: ${BETLOY_API_KEY:-}
+      BETLOY_ENVIRONMENT: ${BETLOY_ENVIRONMENT:-sandbox}
+      BETLOY_AUTHORIZED: ${BETLOY_AUTHORIZED:-false}
+      MYBETCODE_API_KEY: ${MYBETCODE_API_KEY:-}
+      MYBETCODE_ENVIRONMENT: ${MYBETCODE_ENVIRONMENT:-sandbox}
+      MYBETCODE_AUTHORIZED: ${MYBETCODE_AUTHORIZED:-false}
+      SMARTCONVERT_ADAPTERS_FILE: ${SMARTCONVERT_ADAPTERS_FILE:-}
+    # No published port; outbound access supports authorized provider APIs.
+    networks: [internal, provider_egress]
     restart: unless-stopped
     stop_grace_period: 15s
     mem_limit: 256m
@@ -63,3 +73,4 @@ volumes:
 networks:
   internal: {internal: true}
   edge: {}
+  provider_egress: {}

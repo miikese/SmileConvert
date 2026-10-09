@@ -9,12 +9,14 @@ import (
 
 var ErrCredits = errors.New("NO_CREDITS")
 
-func (a *App) reserve(ctx context.Context, tx *sql.Tx, user, batch string, mock bool) (string, string, error) {
+func (a *App) reserve(ctx context.Context, tx *sql.Tx, user, batch string, mock bool, matchingOnly ...bool) (string, string, error) {
 	kind, sub := "free", ""
 	mode := "real"
 	if mock {
 		kind = "demo"
 		mode = "demo"
+	} else if len(matchingOnly) > 0 && matchingOnly[0] {
+		kind = "matching"
 	} else {
 		var subid string
 		err := tx.QueryRowContext(ctx, a.Store.Q("SELECT id FROM subscriptions WHERE user_id=? AND status='ACTIVE' AND expires_at>? AND remaining>reserved ORDER BY expires_at LIMIT 1"), user, time.Now().Unix()).Scan(&subid)
@@ -45,7 +47,7 @@ func (a *App) reserve(ctx context.Context, tx *sql.Tx, user, batch string, mock 
 		return "", "", err
 	}
 	amount := 1
-	if mock {
+	if mock || kind == "matching" {
 		amount = 0
 	}
 	_, err = tx.ExecContext(ctx, a.Store.Q("INSERT INTO credit_ledger(id,user_id,batch_id,kind,mode,amount,created_at) VALUES(?,?,?,'reserve',?,?,?)"), ID(), user, batch, mode, amount, Now())
@@ -65,6 +67,9 @@ func (a *App) settle(ctx context.Context, tx *sql.Tx, user, batch string, succes
 	if success {
 		event = "debit"
 		state = "DEBITED"
+	}
+	if kind == "matching" {
+		amount = 0
 	}
 	if kind == "demo" {
 		mode = "demo"
@@ -95,5 +100,16 @@ func (a *App) settle(ctx context.Context, tx *sql.Tx, user, batch string, succes
 		return err
 	}
 	_, err = tx.ExecContext(ctx, a.Store.Q("INSERT INTO credit_ledger(id,user_id,batch_id,kind,mode,amount,created_at) VALUES(?,?,?,?,?,?,?) ON CONFLICT DO NOTHING"), ID(), user, batch, event, mode, amount, Now())
+	if err == nil && success && kind != "demo" && kind != "matching" {
+		var available int
+		if kind == "free" {
+			err = tx.QueryRowContext(ctx, a.Store.Q("SELECT real_credits-real_reserved FROM users WHERE id=?"), user).Scan(&available)
+		} else {
+			err = tx.QueryRowContext(ctx, a.Store.Q("SELECT remaining-reserved FROM subscriptions WHERE id=?"), sub).Scan(&available)
+		}
+		if err == nil && available == 0 {
+			err = a.notifyOnce(ctx, tx, "allowance-exhausted:"+batch, user, "Conversion allowance exhausted", "Your successful live conversion used the last available allowance. Review your credits and subscription in My Account.")
+		}
+	}
 	return err
 }

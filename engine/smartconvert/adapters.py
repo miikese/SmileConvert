@@ -105,12 +105,17 @@ class DemoViewAdapter(DemoAdapter):
 
 ADAPTERS = {identifier: DemoAdapter(identifier) for identifier in IDS}
 ADAPTERS['demo-view'] = DemoViewAdapter()
+from .authorized import load_adapters
+ADAPTERS.update(load_adapters())
 
 def adapter(identifier):
     if identifier not in ADAPTERS:
         raise ValueError('ADAPTER_UNAVAILABLE')
-    return ADAPTERS[identifier]
+    a = ADAPTERS[identifier]
+    if a.status == 'live' and a.health_check()['status'] != 'live':
+        raise ValueError('LIVE_VERIFICATION_REQUIRED')
+    return a
 
 def health():
     from .catalogue import unavailable_bookmakers
-    return [a.health_check() for a in ADAPTERS.values()] + unavailable_bookmakers()
+    return [a.health_check() for a in ADAPTERS.values()] + [b for b in unavailable_bookmakers() if b['id'] not in ADAPTERS]

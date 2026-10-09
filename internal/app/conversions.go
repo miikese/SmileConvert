@@ -17,6 +17,7 @@ type PreviewInput struct {
 	Source       string   `json:"source"`
 	Code         string   `json:"code"`
 	Destinations []string `json:"destinations"`
+	All          bool     `json:"all_supported"`
 }
 type Receipt struct {
 	Version  string              `json:"preview_version"`
@@ -25,18 +26,20 @@ type Receipt struct {
 	Partial  bool                `json:"partial_confirmed"`
 }
 type Batch struct {
-	ID      string               `json:"id"`
-	UserID  string               `json:"-"`
-	Source  string               `json:"source"`
-	Code    string               `json:"-"`
-	Preview Preview              `json:"preview"`
-	Version string               `json:"preview_version"`
-	Mock    bool                 `json:"is_mock"`
-	Status  string               `json:"status"`
-	Result  map[string]Generated `json:"results"`
-	Expires int64                `json:"expires_at"`
-	Created string               `json:"created_at"`
-	Receipt *Receipt             `json:"receipt,omitempty"`
+	ID            string               `json:"id"`
+	UserID        string               `json:"-"`
+	Source        string               `json:"source"`
+	Code          string               `json:"-"`
+	Preview       Preview              `json:"preview"`
+	Version       string               `json:"preview_version"`
+	Mock          bool                 `json:"is_mock"`
+	Status        string               `json:"status"`
+	Result        map[string]Generated `json:"results"`
+	Expires       int64                `json:"expires_at"`
+	Created       string               `json:"created_at"`
+	MaximumCharge int                  `json:"maximum_charge"`
+	ChargeUnit    string               `json:"charge_unit"`
+	Receipt       *Receipt             `json:"receipt,omitempty"`
 }
 
 func (a *App) load(ctx context.Context, id, user string) (Batch, error) {
@@ -48,7 +51,16 @@ func (a *App) load(ctx context.Context, id, user string) (Batch, error) {
 		return b, err
 	}
 	b.Mock = mock == 1
+	b.ChargeUnit = "successful_live_batch"
 	json.Unmarshal([]byte(preview), &b.Preview)
+	if !b.Mock {
+		for _, d := range b.Preview.Destinations {
+			if d.CodeCapable == nil || *d.CodeCapable {
+				b.MaximumCharge = 1
+				break
+			}
+		}
+	}
 	json.Unmarshal([]byte(result), &b.Result)
 	if b.Result == nil {
 		b.Result = map[string]Generated{}
@@ -79,7 +91,12 @@ func (a *App) existing(ctx context.Context, user, key, operation, hash string) (
 }
 func (a *App) preview(w http.ResponseWriter, r *http.Request) {
 	u := current(r)
-	if !a.Limiter.Allow("preview:"+u.ID, 20, time.Minute) {
+	settings, settingsErr := a.systemSettings(r.Context())
+	if settingsErr != nil {
+		fail(w, 503, "DATABASE_UNAVAILABLE", "System settings unavailable.")
+		return
+	}
+	if !a.Limiter.Allow("preview:"+u.ID, settings.PreviewPerMinute, time.Minute) {
 		fail(w, 429, "RATE_LIMITED", "Please wait before inspecting another slip.")
 		return
 	}
@@ -88,7 +105,7 @@ func (a *App) preview(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	key := r.Header.Get("Idempotency-Key")
-	if !idempotencyPattern.MatchString(key) || len(in.Code) > 16000 || len(in.Code) < 1 || len(in.Destinations) < 1 || len(in.Destinations) > 3 {
+	if !idempotencyPattern.MatchString(key) || len(in.Code) > 16000 || len(in.Code) < 1 || (!in.All && len(in.Destinations) < 1) || len(in.Destinations) > settings.MaxDestinations {
 		fail(w, 422, "INVALID_CONVERSION", "Check the code and destinations.")
 		return
 	}
@@ -109,20 +126,36 @@ func (a *App) preview(w http.ResponseWriter, r *http.Request) {
 	}
 	allowed := map[string]Adapter{}
 	for _, ad := range h.Adapters {
-		if (ad.Status == "mock" || ad.Status == "live") && ad.Health == "healthy" {
+		if (ad.Status == "mock" || ad.Status == "live") && ad.Health == "healthy" && a.registryAllowed(r.Context(), ad.ID) {
 			allowed[ad.ID] = ad
+		}
+	}
+	if in.All {
+		in.Destinations = []string{}
+		for _, ad := range h.Adapters {
+			if ad.ID != in.Source && (ad.Export || ad.Match) && ad.Status == allowed[in.Source].Status && (ad.Region == "" || ad.Status == "mock" || ad.Region == u.Region) && ad.Health == "healthy" && a.registryAllowed(r.Context(), ad.ID) && a.regionAllowed(r.Context(), ad.ID, u.Region) {
+				in.Destinations = append(in.Destinations, ad.ID)
+			}
+		}
+		if len(in.Destinations) == 0 || len(in.Destinations) > settings.MaxDestinations {
+			fail(w, 422, "NO_COMPATIBLE_DESTINATIONS", "No compatible verified destinations, or the configured destination limit was exceeded.")
+			return
 		}
 	}
 	ids := append([]string{in.Source}, in.Destinations...)
 	seen := map[string]bool{}
 	for i, id := range ids {
 		ad, ok := allowed[id]
-		if !ok || (i > 0 && (!(ad.Export || ad.Match) || seen[id])) || (i == 0 && !ad.Import) {
+		if (a.Config.Production && ad.Status == "mock") || !ok || (i > 0 && (!(ad.Export || ad.Match) || seen[id])) || (i == 0 && !ad.Import) {
 			fail(w, 422, "ADAPTER_UNAVAILABLE", "Choose available source and destination bookmakers.")
 			return
 		}
 		if i > 0 && (ad.Status == "mock") != (allowed[in.Source].Status == "mock") {
 			fail(w, 422, "MIXED_ADAPTER_MODES", "Mock and real bookmakers cannot be mixed in one conversion.")
+			return
+		}
+		if ad.Status == "live" && ad.Region != "" && ad.Region != u.Region {
+			fail(w, 422, "REGION_UNAVAILABLE", "Choose your configured region before converting.")
 			return
 		}
 		seen[id] = true
@@ -158,6 +191,10 @@ func (a *App) preview(w http.ResponseWriter, r *http.Request) {
 	for _, d := range p.Destinations {
 		if !contains(in.Destinations, d.ID) || returned[d.ID] || len(d.Items) != len(p.Original) || d.IsMock != (allowed[d.ID].Status == "mock") {
 			fail(w, 502, "ENGINE_INVALID_RESPONSE", "The matching service returned an invalid destination.")
+			return
+		}
+		if d.CodeCapable != nil && *d.CodeCapable && !allowed[d.ID].Export {
+			fail(w, 502, "ENGINE_INVALID_RESPONSE", "Unverified export capability.")
 			return
 		}
 		returned[d.ID] = true
@@ -341,6 +378,10 @@ func (a *App) confirm(w http.ResponseWriter, r *http.Request) {
 	for _, id := range append([]string{b.Source}, dests...) {
 		var enabled int
 		var raw string
+		if !a.registryAllowed(r.Context(), id) {
+			fail(w, 409, "ADAPTER_DISABLED", "Bookmaker availability changed.")
+			return
+		}
 		if a.Store.Row(r.Context(), "SELECT enabled,regions FROM adapter_config WHERE id=?", id).Scan(&enabled, &raw) == nil {
 			var regions []string
 			json.Unmarshal([]byte(raw), &regions)
@@ -366,7 +407,13 @@ func (a *App) confirm(w http.ResponseWriter, r *http.Request) {
 		fail(w, 409, "ALREADY_CONFIRMED", "This preview was already confirmed.")
 		return
 	}
-	kind, sub, err := a.reserve(r.Context(), tx, u.ID, b.ID, b.Mock)
+	chargeable := false
+	for _, d := range b.Preview.Destinations {
+		if len(receipt.Selected[d.ID]) > 0 && (d.CodeCapable == nil || *d.CodeCapable) {
+			chargeable = true
+		}
+	}
+	kind, sub, err := a.reserve(r.Context(), tx, u.ID, b.ID, b.Mock, !chargeable)
 	if err != nil {
 		code := "DATABASE_UNAVAILABLE"
 		status := 503
@@ -483,7 +530,7 @@ func (a *App) retry(w http.ResponseWriter, r *http.Request) {
 }
 
 func sameMeaning(a, b Selection) bool {
-	if a.Sport != b.Sport || a.Period != b.Period || a.Market != b.Market || a.Side != b.Side || a.Settlement == nil || b.Settlement == nil || *a.Settlement == "" || *a.Settlement != *b.Settlement {
+	if a.Sport != b.Sport || a.Period != b.Period || a.Market != b.Market || a.Side != b.Side || a.Subject != b.Subject || a.Statistic != b.Statistic || a.Settlement == nil || b.Settlement == nil || *a.Settlement == "" || *a.Settlement != *b.Settlement {
 		return false
 	}
 	if a.Line == nil || b.Line == nil {

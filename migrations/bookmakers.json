@@ -1,0 +1,1964 @@
+[
+  {
+    "id": "sportybet",
+    "name": "SportyBet",
+    "priority": "A",
+    "region": "unconfirmed",
+    "source": "User requested research catalogue",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed.",
+    "support": [
+      {
+        "region": "ng",
+        "provider": "betrelay",
+        "status": "AWAITING_API",
+        "import_capable": true,
+        "export_capable": true,
+        "evidence_url": "https://betrelay.com.ng/api/v1/bookmakers",
+        "checked_at": "2026-10-09",
+        "note": "Provider-advertised catalogue only; generation and read-back not independently tested."
+      },
+      {
+        "region": "gh",
+        "provider": "betrelay",
+        "status": "AWAITING_API",
+        "import_capable": true,
+        "export_capable": true,
+        "evidence_url": "https://betrelay.com.ng/api/v1/bookmakers",
+        "checked_at": "2026-10-09",
+        "note": "Provider-advertised catalogue only; generation and read-back not independently tested."
+      },
+      {
+        "region": "int",
+        "provider": "betrelay",
+        "status": "AWAITING_API",
+        "import_capable": true,
+        "export_capable": true,
+        "evidence_url": "https://betrelay.com.ng/api/v1/bookmakers",
+        "checked_at": "2026-10-09",
+        "note": "Provider-advertised catalogue only; generation and read-back not independently tested."
+      },
+      {
+        "region": "ug",
+        "provider": "betrelay",
+        "status": "AWAITING_API",
+        "import_capable": true,
+        "export_capable": true,
+        "evidence_url": "https://betrelay.com.ng/api/v1/bookmakers",
+        "checked_at": "2026-10-09",
+        "note": "Provider-advertised catalogue only; generation and read-back not independently tested."
+      },
+      {
+        "region": "tz",
+        "provider": "betrelay",
+        "status": "AWAITING_API",
+        "import_capable": true,
+        "export_capable": true,
+        "evidence_url": "https://betrelay.com.ng/api/v1/bookmakers",
+        "checked_at": "2026-10-09",
+        "note": "Provider-advertised catalogue only; generation and read-back not independently tested."
+      },
+      {
+        "region": "zm",
+        "provider": "betrelay",
+        "status": "AWAITING_API",
+        "import_capable": true,
+        "export_capable": true,
+        "evidence_url": "https://betrelay.com.ng/api/v1/bookmakers",
+        "checked_at": "2026-10-09",
+        "note": "Provider-advertised catalogue only; generation and read-back not independently tested."
+      },
+      {
+        "region": "br",
+        "provider": "mybetcode",
+        "status": "AWAITING_API",
+        "import_capable": false,
+        "export_capable": false,
+        "evidence_url": "https://api.mybetcode.com/api/v1/bookmakers",
+        "checked_at": "2026-10-09",
+        "note": "Provider-advertised catalogue only; generation and read-back not independently tested."
+      },
+      {
+        "region": "gh",
+        "provider": "mybetcode",
+        "status": "AWAITING_API",
+        "import_capable": false,
+        "export_capable": false,
+        "evidence_url": "https://api.mybetcode.com/api/v1/bookmakers",
+        "checked_at": "2026-10-09",
+        "note": "Provider-advertised catalogue only; generation and read-back not independently tested."
+      },
+      {
+        "region": "ng",
+        "provider": "mybetcode",
+        "status": "AWAITING_API",
+        "import_capable": false,
+        "export_capable": false,
+        "evidence_url": "https://api.mybetcode.com/api/v1/bookmakers",
+        "checked_at": "2026-10-09",
+        "note": "Provider-advertised catalogue only; generation and read-back not independently tested."
+      },
+      {
+        "region": "tz",
+        "provider": "mybetcode",
+        "status": "AWAITING_API",
+        "import_capable": false,
+        "export_capable": false,
+        "evidence_url": "https://api.mybetcode.com/api/v1/bookmakers",
+        "checked_at": "2026-10-09",
+        "note": "Provider-advertised catalogue only; generation and read-back not independently tested."
+      },
+      {
+        "region": "ug",
+        "provider": "mybetcode",
+        "status": "AWAITING_API",
+        "import_capable": false,
+        "export_capable": false,
+        "evidence_url": "https://api.mybetcode.com/api/v1/bookmakers",
+        "checked_at": "2026-10-09",
+        "note": "Provider-advertised catalogue only; generation and read-back not independently tested."
+      },
+      {
+        "region": "zm",
+        "provider": "mybetcode",
+        "status": "AWAITING_API",
+        "import_capable": false,
+        "export_capable": false,
+        "evidence_url": "https://api.mybetcode.com/api/v1/bookmakers",
+        "checked_at": "2026-10-09",
+        "note": "Provider-advertised catalogue only; generation and read-back not independently tested."
+      }
+    ]
+  },
+  {
+    "id": "bet9ja",
+    "name": "Bet9ja",
+    "priority": "A",
+    "region": "unconfirmed",
+    "source": "User requested research catalogue",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed.",
+    "support": [
+      {
+        "region": "ng",
+        "provider": "betrelay",
+        "status": "AWAITING_API",
+        "import_capable": true,
+        "export_capable": true,
+        "evidence_url": "https://betrelay.com.ng/api/v1/bookmakers",
+        "checked_at": "2026-10-09",
+        "note": "Provider-advertised catalogue only; generation and read-back not independently tested."
+      },
+      {
+        "region": "unconfirmed",
+        "provider": "mybetcode",
+        "status": "AWAITING_API",
+        "import_capable": false,
+        "export_capable": false,
+        "evidence_url": "https://api.mybetcode.com/api/v1/bookmakers",
+        "checked_at": "2026-10-09",
+        "note": "Provider-advertised catalogue only; generation and read-back not independently tested."
+      }
+    ]
+  },
+  {
+    "id": "betking",
+    "name": "BetKing",
+    "priority": "A",
+    "region": "unconfirmed",
+    "source": "User requested research catalogue",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed.",
+    "support": [
+      {
+        "region": "ng",
+        "provider": "betrelay",
+        "status": "AWAITING_API",
+        "import_capable": true,
+        "export_capable": true,
+        "evidence_url": "https://betrelay.com.ng/api/v1/bookmakers",
+        "checked_at": "2026-10-09",
+        "note": "Provider-advertised catalogue only; generation and read-back not independently tested."
+      },
+      {
+        "region": "ng",
+        "provider": "mybetcode",
+        "status": "AWAITING_API",
+        "import_capable": false,
+        "export_capable": false,
+        "evidence_url": "https://api.mybetcode.com/api/v1/bookmakers",
+        "checked_at": "2026-10-09",
+        "note": "Provider-advertised catalogue only; generation and read-back not independently tested."
+      }
+    ]
+  },
+  {
+    "id": "msport",
+    "name": "MSport",
+    "priority": "A",
+    "region": "unconfirmed",
+    "source": "User requested research catalogue",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed.",
+    "support": [
+      {
+        "region": "gh",
+        "provider": "betrelay",
+        "status": "DISABLED",
+        "import_capable": false,
+        "export_capable": false,
+        "evidence_url": "https://betrelay.com.ng/api/v1/bookmakers",
+        "checked_at": "2026-10-09",
+        "note": "Provider-advertised catalogue only; generation and read-back not independently tested."
+      },
+      {
+        "region": "ug",
+        "provider": "betrelay",
+        "status": "DISABLED",
+        "import_capable": false,
+        "export_capable": false,
+        "evidence_url": "https://betrelay.com.ng/api/v1/bookmakers",
+        "checked_at": "2026-10-09",
+        "note": "Provider-advertised catalogue only; generation and read-back not independently tested."
+      },
+      {
+        "region": "ng",
+        "provider": "betrelay",
+        "status": "DISABLED",
+        "import_capable": false,
+        "export_capable": false,
+        "evidence_url": "https://betrelay.com.ng/api/v1/bookmakers",
+        "checked_at": "2026-10-09",
+        "note": "Provider-advertised catalogue only; generation and read-back not independently tested."
+      },
+      {
+        "region": "unconfirmed",
+        "provider": "mybetcode",
+        "status": "AWAITING_API",
+        "import_capable": false,
+        "export_capable": false,
+        "evidence_url": "https://api.mybetcode.com/api/v1/bookmakers",
+        "checked_at": "2026-10-09",
+        "note": "Provider-advertised catalogue only; generation and read-back not independently tested."
+      }
+    ]
+  },
+  {
+    "id": "football-com",
+    "name": "Football.com",
+    "priority": "A",
+    "region": "unconfirmed",
+    "source": "User requested research catalogue",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed.",
+    "support": [
+      {
+        "region": "ng",
+        "provider": "betrelay",
+        "status": "AWAITING_API",
+        "import_capable": true,
+        "export_capable": true,
+        "evidence_url": "https://betrelay.com.ng/api/v1/bookmakers",
+        "checked_at": "2026-10-09",
+        "note": "Provider-advertised catalogue only; generation and read-back not independently tested."
+      },
+      {
+        "region": "gh",
+        "provider": "betrelay",
+        "status": "AWAITING_API",
+        "import_capable": true,
+        "export_capable": true,
+        "evidence_url": "https://betrelay.com.ng/api/v1/bookmakers",
+        "checked_at": "2026-10-09",
+        "note": "Provider-advertised catalogue only; generation and read-back not independently tested."
+      }
+    ]
+  },
+  {
+    "id": "1xbet",
+    "name": "1xBet",
+    "priority": "A",
+    "region": "unconfirmed",
+    "source": "User requested research catalogue",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed.",
+    "support": [
+      {
+        "region": "bf",
+        "provider": "betrelay",
+        "status": "AWAITING_API",
+        "import_capable": true,
+        "export_capable": true,
+        "evidence_url": "https://betrelay.com.ng/api/v1/bookmakers",
+        "checked_at": "2026-10-09",
+        "note": "Provider-advertised catalogue only; generation and read-back not independently tested."
+      },
+      {
+        "region": "bj",
+        "provider": "betrelay",
+        "status": "AWAITING_API",
+        "import_capable": true,
+        "export_capable": true,
+        "evidence_url": "https://betrelay.com.ng/api/v1/bookmakers",
+        "checked_at": "2026-10-09",
+        "note": "Provider-advertised catalogue only; generation and read-back not independently tested."
+      },
+      {
+        "region": "cm",
+        "provider": "betrelay",
+        "status": "AWAITING_API",
+        "import_capable": true,
+        "export_capable": true,
+        "evidence_url": "https://betrelay.com.ng/api/v1/bookmakers",
+        "checked_at": "2026-10-09",
+        "note": "Provider-advertised catalogue only; generation and read-back not independently tested."
+      },
+      {
+        "region": "ci",
+        "provider": "betrelay",
+        "status": "AWAITING_API",
+        "import_capable": true,
+        "export_capable": true,
+        "evidence_url": "https://betrelay.com.ng/api/v1/bookmakers",
+        "checked_at": "2026-10-09",
+        "note": "Provider-advertised catalogue only; generation and read-back not independently tested."
+      },
+      {
+        "region": "et",
+        "provider": "betrelay",
+        "status": "AWAITING_API",
+        "import_capable": true,
+        "export_capable": true,
+        "evidence_url": "https://betrelay.com.ng/api/v1/bookmakers",
+        "checked_at": "2026-10-09",
+        "note": "Provider-advertised catalogue only; generation and read-back not independently tested."
+      },
+      {
+        "region": "gh",
+        "provider": "betrelay",
+        "status": "AWAITING_API",
+        "import_capable": true,
+        "export_capable": true,
+        "evidence_url": "https://betrelay.com.ng/api/v1/bookmakers",
+        "checked_at": "2026-10-09",
+        "note": "Provider-advertised catalogue only; generation and read-back not independently tested."
+      },
+      {
+        "region": "ke",
+        "provider": "betrelay",
+        "status": "AWAITING_API",
+        "import_capable": true,
+        "export_capable": true,
+        "evidence_url": "https://betrelay.com.ng/api/v1/bookmakers",
+        "checked_at": "2026-10-09",
+        "note": "Provider-advertised catalogue only; generation and read-back not independently tested."
+      },
+      {
+        "region": "ng",
+        "provider": "betrelay",
+        "status": "AWAITING_API",
+        "import_capable": true,
+        "export_capable": true,
+        "evidence_url": "https://betrelay.com.ng/api/v1/bookmakers",
+        "checked_at": "2026-10-09",
+        "note": "Provider-advertised catalogue only; generation and read-back not independently tested."
+      },
+      {
+        "region": "sn",
+        "provider": "betrelay",
+        "status": "AWAITING_API",
+        "import_capable": true,
+        "export_capable": true,
+        "evidence_url": "https://betrelay.com.ng/api/v1/bookmakers",
+        "checked_at": "2026-10-09",
+        "note": "Provider-advertised catalogue only; generation and read-back not independently tested."
+      },
+      {
+        "region": "ug",
+        "provider": "betrelay",
+        "status": "AWAITING_API",
+        "import_capable": true,
+        "export_capable": true,
+        "evidence_url": "https://betrelay.com.ng/api/v1/bookmakers",
+        "checked_at": "2026-10-09",
+        "note": "Provider-advertised catalogue only; generation and read-back not independently tested."
+      },
+      {
+        "region": "zm",
+        "provider": "betrelay",
+        "status": "AWAITING_API",
+        "import_capable": true,
+        "export_capable": true,
+        "evidence_url": "https://betrelay.com.ng/api/v1/bookmakers",
+        "checked_at": "2026-10-09",
+        "note": "Provider-advertised catalogue only; generation and read-back not independently tested."
+      },
+      {
+        "region": "global",
+        "provider": "betrelay",
+        "status": "AWAITING_API",
+        "import_capable": true,
+        "export_capable": true,
+        "evidence_url": "https://betrelay.com.ng/api/v1/bookmakers",
+        "checked_at": "2026-10-09",
+        "note": "Provider-advertised catalogue only; generation and read-back not independently tested."
+      },
+      {
+        "region": "gm",
+        "provider": "betrelay",
+        "status": "AWAITING_API",
+        "import_capable": true,
+        "export_capable": true,
+        "evidence_url": "https://betrelay.com.ng/api/v1/bookmakers",
+        "checked_at": "2026-10-09",
+        "note": "Provider-advertised catalogue only; generation and read-back not independently tested."
+      },
+      {
+        "region": "tz",
+        "provider": "betrelay",
+        "status": "AWAITING_API",
+        "import_capable": true,
+        "export_capable": true,
+        "evidence_url": "https://betrelay.com.ng/api/v1/bookmakers",
+        "checked_at": "2026-10-09",
+        "note": "Provider-advertised catalogue only; generation and read-back not independently tested."
+      },
+      {
+        "region": "mw",
+        "provider": "betrelay",
+        "status": "AWAITING_API",
+        "import_capable": true,
+        "export_capable": true,
+        "evidence_url": "https://betrelay.com.ng/api/v1/bookmakers",
+        "checked_at": "2026-10-09",
+        "note": "Provider-advertised catalogue only; generation and read-back not independently tested."
+      },
+      {
+        "region": "bj",
+        "provider": "mybetcode",
+        "status": "AWAITING_API",
+        "import_capable": false,
+        "export_capable": false,
+        "evidence_url": "https://api.mybetcode.com/api/v1/bookmakers",
+        "checked_at": "2026-10-09",
+        "note": "Provider-advertised catalogue only; generation and read-back not independently tested."
+      },
+      {
+        "region": "ci",
+        "provider": "mybetcode",
+        "status": "AWAITING_API",
+        "import_capable": false,
+        "export_capable": false,
+        "evidence_url": "https://api.mybetcode.com/api/v1/bookmakers",
+        "checked_at": "2026-10-09",
+        "note": "Provider-advertised catalogue only; generation and read-back not independently tested."
+      },
+      {
+        "region": "cm",
+        "provider": "mybetcode",
+        "status": "AWAITING_API",
+        "import_capable": false,
+        "export_capable": false,
+        "evidence_url": "https://api.mybetcode.com/api/v1/bookmakers",
+        "checked_at": "2026-10-09",
+        "note": "Provider-advertised catalogue only; generation and read-back not independently tested."
+      },
+      {
+        "region": "gh",
+        "provider": "mybetcode",
+        "status": "AWAITING_API",
+        "import_capable": false,
+        "export_capable": false,
+        "evidence_url": "https://api.mybetcode.com/api/v1/bookmakers",
+        "checked_at": "2026-10-09",
+        "note": "Provider-advertised catalogue only; generation and read-back not independently tested."
+      },
+      {
+        "region": "ke",
+        "provider": "mybetcode",
+        "status": "AWAITING_API",
+        "import_capable": false,
+        "export_capable": false,
+        "evidence_url": "https://api.mybetcode.com/api/v1/bookmakers",
+        "checked_at": "2026-10-09",
+        "note": "Provider-advertised catalogue only; generation and read-back not independently tested."
+      },
+      {
+        "region": "mw",
+        "provider": "mybetcode",
+        "status": "AWAITING_API",
+        "import_capable": false,
+        "export_capable": false,
+        "evidence_url": "https://api.mybetcode.com/api/v1/bookmakers",
+        "checked_at": "2026-10-09",
+        "note": "Provider-advertised catalogue only; generation and read-back not independently tested."
+      },
+      {
+        "region": "ng",
+        "provider": "mybetcode",
+        "status": "AWAITING_API",
+        "import_capable": false,
+        "export_capable": false,
+        "evidence_url": "https://api.mybetcode.com/api/v1/bookmakers",
+        "checked_at": "2026-10-09",
+        "note": "Provider-advertised catalogue only; generation and read-back not independently tested."
+      },
+      {
+        "region": "ug",
+        "provider": "mybetcode",
+        "status": "AWAITING_API",
+        "import_capable": false,
+        "export_capable": false,
+        "evidence_url": "https://api.mybetcode.com/api/v1/bookmakers",
+        "checked_at": "2026-10-09",
+        "note": "Provider-advertised catalogue only; generation and read-back not independently tested."
+      },
+      {
+        "region": "xx",
+        "provider": "mybetcode",
+        "status": "AWAITING_API",
+        "import_capable": false,
+        "export_capable": false,
+        "evidence_url": "https://api.mybetcode.com/api/v1/bookmakers",
+        "checked_at": "2026-10-09",
+        "note": "Provider-advertised catalogue only; generation and read-back not independently tested."
+      },
+      {
+        "region": "zm",
+        "provider": "mybetcode",
+        "status": "AWAITING_API",
+        "import_capable": false,
+        "export_capable": false,
+        "evidence_url": "https://api.mybetcode.com/api/v1/bookmakers",
+        "checked_at": "2026-10-09",
+        "note": "Provider-advertised catalogue only; generation and read-back not independently tested."
+      }
+    ]
+  },
+  {
+    "id": "nairabet",
+    "name": "NairaBet",
+    "priority": "A",
+    "region": "unconfirmed",
+    "source": "User requested research catalogue",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed.",
+    "support": [
+      {
+        "region": "ng",
+        "provider": "betrelay",
+        "status": "AWAITING_API",
+        "import_capable": true,
+        "export_capable": true,
+        "evidence_url": "https://betrelay.com.ng/api/v1/bookmakers",
+        "checked_at": "2026-10-09",
+        "note": "Provider-advertised catalogue only; generation and read-back not independently tested."
+      },
+      {
+        "region": "unconfirmed",
+        "provider": "mybetcode",
+        "status": "AWAITING_API",
+        "import_capable": false,
+        "export_capable": false,
+        "evidence_url": "https://api.mybetcode.com/api/v1/bookmakers",
+        "checked_at": "2026-10-09",
+        "note": "Provider-advertised catalogue only; generation and read-back not independently tested."
+      }
+    ]
+  },
+  {
+    "id": "bangbet",
+    "name": "Bangbet",
+    "priority": "A",
+    "region": "unconfirmed",
+    "source": "User requested research catalogue",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed.",
+    "support": [
+      {
+        "region": "global",
+        "provider": "betrelay",
+        "status": "AWAITING_API",
+        "import_capable": true,
+        "export_capable": true,
+        "evidence_url": "https://betrelay.com.ng/api/v1/bookmakers",
+        "checked_at": "2026-10-09",
+        "note": "Provider-advertised catalogue only; generation and read-back not independently tested."
+      },
+      {
+        "region": "unconfirmed",
+        "provider": "mybetcode",
+        "status": "AWAITING_API",
+        "import_capable": false,
+        "export_capable": false,
+        "evidence_url": "https://api.mybetcode.com/api/v1/bookmakers",
+        "checked_at": "2026-10-09",
+        "note": "Provider-advertised catalogue only; generation and read-back not independently tested."
+      }
+    ]
+  },
+  {
+    "id": "betway",
+    "name": "Betway",
+    "priority": "A",
+    "region": "unconfirmed",
+    "source": "User requested research catalogue",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed.",
+    "support": [
+      {
+        "region": "gh",
+        "provider": "betrelay",
+        "status": "DISABLED",
+        "import_capable": false,
+        "export_capable": false,
+        "evidence_url": "https://betrelay.com.ng/api/v1/bookmakers",
+        "checked_at": "2026-10-09",
+        "note": "Provider-advertised catalogue only; generation and read-back not independently tested."
+      },
+      {
+        "region": "ng",
+        "provider": "betrelay",
+        "status": "DISABLED",
+        "import_capable": false,
+        "export_capable": false,
+        "evidence_url": "https://betrelay.com.ng/api/v1/bookmakers",
+        "checked_at": "2026-10-09",
+        "note": "Provider-advertised catalogue only; generation and read-back not independently tested."
+      },
+      {
+        "region": "ke",
+        "provider": "mybetcode",
+        "status": "AWAITING_API",
+        "import_capable": false,
+        "export_capable": false,
+        "evidence_url": "https://api.mybetcode.com/api/v1/bookmakers",
+        "checked_at": "2026-10-09",
+        "note": "Provider-advertised catalogue only; generation and read-back not independently tested."
+      },
+      {
+        "region": "ng",
+        "provider": "mybetcode",
+        "status": "AWAITING_API",
+        "import_capable": false,
+        "export_capable": false,
+        "evidence_url": "https://api.mybetcode.com/api/v1/bookmakers",
+        "checked_at": "2026-10-09",
+        "note": "Provider-advertised catalogue only; generation and read-back not independently tested."
+      },
+      {
+        "region": "za",
+        "provider": "mybetcode",
+        "status": "AWAITING_API",
+        "import_capable": false,
+        "export_capable": false,
+        "evidence_url": "https://api.mybetcode.com/api/v1/bookmakers",
+        "checked_at": "2026-10-09",
+        "note": "Provider-advertised catalogue only; generation and read-back not independently tested."
+      },
+      {
+        "region": "zm",
+        "provider": "mybetcode",
+        "status": "AWAITING_API",
+        "import_capable": false,
+        "export_capable": false,
+        "evidence_url": "https://api.mybetcode.com/api/v1/bookmakers",
+        "checked_at": "2026-10-09",
+        "note": "Provider-advertised catalogue only; generation and read-back not independently tested."
+      }
+    ]
+  },
+  {
+    "id": "betano",
+    "name": "Betano",
+    "priority": "A",
+    "region": "unconfirmed",
+    "source": "User requested research catalogue",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed.",
+    "support": [
+      {
+        "region": "ng",
+        "provider": "betrelay",
+        "status": "DISABLED",
+        "import_capable": false,
+        "export_capable": false,
+        "evidence_url": "https://betrelay.com.ng/api/v1/bookmakers",
+        "checked_at": "2026-10-09",
+        "note": "Provider-advertised catalogue only; generation and read-back not independently tested."
+      }
+    ]
+  },
+  {
+    "id": "premier-bet",
+    "name": "Premier Bet",
+    "priority": "A",
+    "region": "unconfirmed",
+    "source": "User requested research catalogue",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed."
+  },
+  {
+    "id": "hollywoodbets",
+    "name": "Hollywoodbets",
+    "priority": "A",
+    "region": "unconfirmed",
+    "source": "User requested research catalogue",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed."
+  },
+  {
+    "id": "betpawa",
+    "name": "Betpawa",
+    "priority": "A",
+    "region": "unconfirmed",
+    "source": "User requested research catalogue",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed.",
+    "support": [
+      {
+        "region": "ng",
+        "provider": "mybetcode",
+        "status": "AWAITING_API",
+        "import_capable": false,
+        "export_capable": false,
+        "evidence_url": "https://api.mybetcode.com/api/v1/bookmakers",
+        "checked_at": "2026-10-09",
+        "note": "Provider-advertised catalogue only; generation and read-back not independently tested."
+      }
+    ]
+  },
+  {
+    "id": "odibets",
+    "name": "Odibets",
+    "priority": "A",
+    "region": "unconfirmed",
+    "source": "User requested research catalogue",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed.",
+    "support": [
+      {
+        "region": "gh",
+        "provider": "mybetcode",
+        "status": "AWAITING_API",
+        "import_capable": false,
+        "export_capable": false,
+        "evidence_url": "https://api.mybetcode.com/api/v1/bookmakers",
+        "checked_at": "2026-10-09",
+        "note": "Provider-advertised catalogue only; generation and read-back not independently tested."
+      },
+      {
+        "region": "ke",
+        "provider": "mybetcode",
+        "status": "AWAITING_API",
+        "import_capable": false,
+        "export_capable": false,
+        "evidence_url": "https://api.mybetcode.com/api/v1/bookmakers",
+        "checked_at": "2026-10-09",
+        "note": "Provider-advertised catalogue only; generation and read-back not independently tested."
+      }
+    ]
+  },
+  {
+    "id": "sportpesa",
+    "name": "SportPesa",
+    "priority": "A",
+    "region": "unconfirmed",
+    "source": "User requested research catalogue",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed."
+  },
+  {
+    "id": "mozzart-bet",
+    "name": "Mozzart Bet",
+    "priority": "A",
+    "region": "unconfirmed",
+    "source": "User requested research catalogue",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed."
+  },
+  {
+    "id": "betika",
+    "name": "Betika",
+    "priority": "A",
+    "region": "unconfirmed",
+    "source": "User requested research catalogue",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed.",
+    "support": [
+      {
+        "region": "gh",
+        "provider": "mybetcode",
+        "status": "AWAITING_API",
+        "import_capable": false,
+        "export_capable": false,
+        "evidence_url": "https://api.mybetcode.com/api/v1/bookmakers",
+        "checked_at": "2026-10-09",
+        "note": "Provider-advertised catalogue only; generation and read-back not independently tested."
+      },
+      {
+        "region": "ke",
+        "provider": "mybetcode",
+        "status": "AWAITING_API",
+        "import_capable": false,
+        "export_capable": false,
+        "evidence_url": "https://api.mybetcode.com/api/v1/bookmakers",
+        "checked_at": "2026-10-09",
+        "note": "Provider-advertised catalogue only; generation and read-back not independently tested."
+      },
+      {
+        "region": "ng",
+        "provider": "mybetcode",
+        "status": "AWAITING_API",
+        "import_capable": false,
+        "export_capable": false,
+        "evidence_url": "https://api.mybetcode.com/api/v1/bookmakers",
+        "checked_at": "2026-10-09",
+        "note": "Provider-advertised catalogue only; generation and read-back not independently tested."
+      }
+    ]
+  },
+  {
+    "id": "paripesa",
+    "name": "Paripesa",
+    "priority": "A",
+    "region": "unconfirmed",
+    "source": "User requested research catalogue",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed.",
+    "support": [
+      {
+        "region": "ng",
+        "provider": "betrelay",
+        "status": "AWAITING_API",
+        "import_capable": true,
+        "export_capable": true,
+        "evidence_url": "https://betrelay.com.ng/api/v1/bookmakers",
+        "checked_at": "2026-10-09",
+        "note": "Provider-advertised catalogue only; generation and read-back not independently tested."
+      },
+      {
+        "region": "unconfirmed",
+        "provider": "mybetcode",
+        "status": "AWAITING_API",
+        "import_capable": false,
+        "export_capable": false,
+        "evidence_url": "https://api.mybetcode.com/api/v1/bookmakers",
+        "checked_at": "2026-10-09",
+        "note": "Provider-advertised catalogue only; generation and read-back not independently tested."
+      }
+    ]
+  },
+  {
+    "id": "22bet",
+    "name": "22Bet",
+    "priority": "A",
+    "region": "unconfirmed",
+    "source": "User requested research catalogue",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed.",
+    "support": [
+      {
+        "region": "ng",
+        "provider": "betrelay",
+        "status": "AWAITING_API",
+        "import_capable": true,
+        "export_capable": true,
+        "evidence_url": "https://betrelay.com.ng/api/v1/bookmakers",
+        "checked_at": "2026-10-09",
+        "note": "Provider-advertised catalogue only; generation and read-back not independently tested."
+      },
+      {
+        "region": "gh",
+        "provider": "betrelay",
+        "status": "AWAITING_API",
+        "import_capable": true,
+        "export_capable": true,
+        "evidence_url": "https://betrelay.com.ng/api/v1/bookmakers",
+        "checked_at": "2026-10-09",
+        "note": "Provider-advertised catalogue only; generation and read-back not independently tested."
+      },
+      {
+        "region": "ke",
+        "provider": "betrelay",
+        "status": "AWAITING_API",
+        "import_capable": true,
+        "export_capable": true,
+        "evidence_url": "https://betrelay.com.ng/api/v1/bookmakers",
+        "checked_at": "2026-10-09",
+        "note": "Provider-advertised catalogue only; generation and read-back not independently tested."
+      },
+      {
+        "region": "unconfirmed",
+        "provider": "mybetcode",
+        "status": "AWAITING_API",
+        "import_capable": false,
+        "export_capable": false,
+        "evidence_url": "https://api.mybetcode.com/api/v1/bookmakers",
+        "checked_at": "2026-10-09",
+        "note": "Provider-advertised catalogue only; generation and read-back not independently tested."
+      }
+    ]
+  },
+  {
+    "id": "stake",
+    "name": "Stake.com",
+    "priority": "B",
+    "region": "unconfirmed",
+    "source": "User requested research catalogue",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed.",
+    "support": [
+      {
+        "region": "global",
+        "provider": "betrelay",
+        "status": "AWAITING_API",
+        "import_capable": true,
+        "export_capable": false,
+        "evidence_url": "https://betrelay.com.ng/api/v1/bookmakers",
+        "checked_at": "2026-10-09",
+        "note": "Provider-advertised catalogue only; generation and read-back not independently tested."
+      }
+    ]
+  },
+  {
+    "id": "bet365",
+    "name": "Bet365",
+    "priority": "B",
+    "region": "unconfirmed",
+    "source": "User requested research catalogue",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed.",
+    "support": [
+      {
+        "region": "global",
+        "provider": "betrelay",
+        "status": "DISABLED",
+        "import_capable": false,
+        "export_capable": false,
+        "evidence_url": "https://betrelay.com.ng/api/v1/bookmakers",
+        "checked_at": "2026-10-09",
+        "note": "Provider-advertised catalogue only; generation and read-back not independently tested."
+      }
+    ]
+  },
+  {
+    "id": "william-hill",
+    "name": "William Hill",
+    "priority": "B",
+    "region": "unconfirmed",
+    "source": "User requested research catalogue",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed."
+  },
+  {
+    "id": "paddy-power",
+    "name": "Paddy Power",
+    "priority": "B",
+    "region": "unconfirmed",
+    "source": "User requested research catalogue",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed."
+  },
+  {
+    "id": "unibet",
+    "name": "Unibet",
+    "priority": "B",
+    "region": "unconfirmed",
+    "source": "User requested research catalogue",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed."
+  },
+  {
+    "id": "pinnacle",
+    "name": "Pinnacle",
+    "priority": "B",
+    "region": "unconfirmed",
+    "source": "User requested research catalogue",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed."
+  },
+  {
+    "id": "betfair",
+    "name": "Betfair",
+    "priority": "B",
+    "region": "unconfirmed",
+    "source": "User requested research catalogue",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed.",
+    "support": [
+      {
+        "region": "global",
+        "provider": "betrelay",
+        "status": "DISABLED",
+        "import_capable": false,
+        "export_capable": false,
+        "evidence_url": "https://betrelay.com.ng/api/v1/bookmakers",
+        "checked_at": "2026-10-09",
+        "note": "Provider-advertised catalogue only; generation and read-back not independently tested."
+      },
+      {
+        "region": "ng",
+        "provider": "betrelay",
+        "status": "DISABLED",
+        "import_capable": false,
+        "export_capable": false,
+        "evidence_url": "https://betrelay.com.ng/api/v1/bookmakers",
+        "checked_at": "2026-10-09",
+        "note": "Provider-advertised catalogue only; generation and read-back not independently tested."
+      }
+    ]
+  },
+  {
+    "id": "draftkings",
+    "name": "DraftKings",
+    "priority": "B",
+    "region": "unconfirmed",
+    "source": "User requested research catalogue",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed."
+  },
+  {
+    "id": "fanduel",
+    "name": "FanDuel",
+    "priority": "B",
+    "region": "unconfirmed",
+    "source": "User requested research catalogue",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed."
+  },
+  {
+    "id": "betmgm",
+    "name": "BetMGM",
+    "priority": "B",
+    "region": "unconfirmed",
+    "source": "User requested research catalogue",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed."
+  },
+  {
+    "id": "caesars-sportsbook",
+    "name": "Caesars Sportsbook",
+    "priority": "B",
+    "region": "unconfirmed",
+    "source": "User requested research catalogue",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed."
+  },
+  {
+    "id": "betsson",
+    "name": "Betsson",
+    "priority": "B",
+    "region": "unconfirmed",
+    "source": "User requested research catalogue",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed."
+  },
+  {
+    "id": "bwin",
+    "name": "Bwin",
+    "priority": "B",
+    "region": "unconfirmed",
+    "source": "User requested research catalogue",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed."
+  },
+  {
+    "id": "marathonbet",
+    "name": "Marathonbet",
+    "priority": "B",
+    "region": "unconfirmed",
+    "source": "User requested research catalogue",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed."
+  },
+  {
+    "id": "melbet",
+    "name": "Melbet",
+    "priority": "B",
+    "region": "unconfirmed",
+    "source": "User requested research catalogue",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed.",
+    "support": [
+      {
+        "region": "unconfirmed",
+        "provider": "mybetcode",
+        "status": "AWAITING_API",
+        "import_capable": false,
+        "export_capable": false,
+        "evidence_url": "https://api.mybetcode.com/api/v1/bookmakers",
+        "checked_at": "2026-10-09",
+        "note": "Provider-advertised catalogue only; generation and read-back not independently tested."
+      }
+    ]
+  },
+  {
+    "id": "megapari",
+    "name": "Megapari",
+    "priority": "B",
+    "region": "unconfirmed",
+    "source": "User requested research catalogue",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed.",
+    "support": [
+      {
+        "region": "unconfirmed",
+        "provider": "mybetcode",
+        "status": "AWAITING_API",
+        "import_capable": false,
+        "export_capable": false,
+        "evidence_url": "https://api.mybetcode.com/api/v1/bookmakers",
+        "checked_at": "2026-10-09",
+        "note": "Provider-advertised catalogue only; generation and read-back not independently tested."
+      }
+    ]
+  },
+  {
+    "id": "betwinner",
+    "name": "Betwinner",
+    "priority": "B",
+    "region": "unconfirmed",
+    "source": "User requested research catalogue",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed.",
+    "support": [
+      {
+        "region": "ng",
+        "provider": "mybetcode",
+        "status": "AWAITING_API",
+        "import_capable": false,
+        "export_capable": false,
+        "evidence_url": "https://api.mybetcode.com/api/v1/bookmakers",
+        "checked_at": "2026-10-09",
+        "note": "Provider-advertised catalogue only; generation and read-back not independently tested."
+      }
+    ]
+  },
+  {
+    "id": "bc-game",
+    "name": "BC.Game",
+    "priority": "B",
+    "region": "unconfirmed",
+    "source": "User requested research catalogue",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed."
+  },
+  {
+    "id": "888sport",
+    "name": "888sport",
+    "priority": "B",
+    "region": "unconfirmed",
+    "source": "User requested research catalogue",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed."
+  },
+  {
+    "id": "linebet",
+    "name": "Linebet",
+    "priority": "B",
+    "region": "unconfirmed",
+    "source": "User requested research catalogue",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed.",
+    "support": [
+      {
+        "region": "unconfirmed",
+        "provider": "mybetcode",
+        "status": "AWAITING_API",
+        "import_capable": false,
+        "export_capable": false,
+        "evidence_url": "https://api.mybetcode.com/api/v1/bookmakers",
+        "checked_at": "2026-10-09",
+        "note": "Provider-advertised catalogue only; generation and read-back not independently tested."
+      }
+    ]
+  },
+  {
+    "id": "1xbit",
+    "name": "1xbit",
+    "priority": "C",
+    "region": "unconfirmed",
+    "source": "https://betloy.com/api/",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed.",
+    "support": [
+      {
+        "region": "unconfirmed",
+        "provider": "mybetcode",
+        "status": "AWAITING_API",
+        "import_capable": false,
+        "export_capable": false,
+        "evidence_url": "https://api.mybetcode.com/api/v1/bookmakers",
+        "checked_at": "2026-10-09",
+        "note": "Provider-advertised catalogue only; generation and read-back not independently tested."
+      }
+    ]
+  },
+  {
+    "id": "7bet",
+    "name": "7bet",
+    "priority": "C",
+    "region": "unconfirmed",
+    "source": "https://betloy.com/api/",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed."
+  },
+  {
+    "id": "888starz",
+    "name": "888starz",
+    "priority": "C",
+    "region": "unconfirmed",
+    "source": "https://betloy.com/api/",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed.",
+    "support": [
+      {
+        "region": "xx",
+        "provider": "mybetcode",
+        "status": "AWAITING_API",
+        "import_capable": false,
+        "export_capable": false,
+        "evidence_url": "https://api.mybetcode.com/api/v1/bookmakers",
+        "checked_at": "2026-10-09",
+        "note": "Provider-advertised catalogue only; generation and read-back not independently tested."
+      }
+    ]
+  },
+  {
+    "id": "africa365",
+    "name": "Africa365",
+    "priority": "C",
+    "region": "unconfirmed",
+    "source": "https://betloy.com/api/",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed."
+  },
+  {
+    "id": "afropari",
+    "name": "Afropari",
+    "priority": "C",
+    "region": "unconfirmed",
+    "source": "https://betloy.com/api/",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed."
+  },
+  {
+    "id": "akbet",
+    "name": "Akbet",
+    "priority": "C",
+    "region": "unconfirmed",
+    "source": "https://betloy.com/api/",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed."
+  },
+  {
+    "id": "bet2fun",
+    "name": "Bet2fun",
+    "priority": "C",
+    "region": "unconfirmed",
+    "source": "https://betloy.com/api/",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed."
+  },
+  {
+    "id": "betandyou",
+    "name": "Betandyou",
+    "priority": "C",
+    "region": "unconfirmed",
+    "source": "https://betloy.com/api/",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed.",
+    "support": [
+      {
+        "region": "unconfirmed",
+        "provider": "mybetcode",
+        "status": "AWAITING_API",
+        "import_capable": false,
+        "export_capable": false,
+        "evidence_url": "https://api.mybetcode.com/api/v1/bookmakers",
+        "checked_at": "2026-10-09",
+        "note": "Provider-advertised catalogue only; generation and read-back not independently tested."
+      }
+    ]
+  },
+  {
+    "id": "betbiro",
+    "name": "Betbiro",
+    "priority": "C",
+    "region": "unconfirmed",
+    "source": "https://betloy.com/api/",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed."
+  },
+  {
+    "id": "betblast",
+    "name": "Betblast",
+    "priority": "C",
+    "region": "unconfirmed",
+    "source": "https://betloy.com/api/",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed."
+  },
+  {
+    "id": "betcorrect",
+    "name": "BetCorrect",
+    "priority": "C",
+    "region": "unconfirmed",
+    "source": "https://betloy.com/api/",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed.",
+    "support": [
+      {
+        "region": "ng",
+        "provider": "mybetcode",
+        "status": "AWAITING_API",
+        "import_capable": false,
+        "export_capable": false,
+        "evidence_url": "https://api.mybetcode.com/api/v1/bookmakers",
+        "checked_at": "2026-10-09",
+        "note": "Provider-advertised catalogue only; generation and read-back not independently tested."
+      }
+    ]
+  },
+  {
+    "id": "betfox",
+    "name": "Betfox",
+    "priority": "C",
+    "region": "unconfirmed",
+    "source": "https://betloy.com/api/",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed."
+  },
+  {
+    "id": "betfury",
+    "name": "Betfury",
+    "priority": "C",
+    "region": "unconfirmed",
+    "source": "https://betloy.com/api/",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed."
+  },
+  {
+    "id": "betjam",
+    "name": "Betjam",
+    "priority": "C",
+    "region": "unconfirmed",
+    "source": "https://betloy.com/api/",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed."
+  },
+  {
+    "id": "betonred",
+    "name": "Betonred",
+    "priority": "C",
+    "region": "unconfirmed",
+    "source": "https://betloy.com/api/",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed."
+  },
+  {
+    "id": "betrebels",
+    "name": "BetRebels",
+    "priority": "C",
+    "region": "unconfirmed",
+    "source": "https://betloy.com/api/",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed."
+  },
+  {
+    "id": "betriot",
+    "name": "Betriot",
+    "priority": "C",
+    "region": "unconfirmed",
+    "source": "https://betloy.com/api/",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed."
+  },
+  {
+    "id": "bizbet",
+    "name": "Bizbet",
+    "priority": "C",
+    "region": "unconfirmed",
+    "source": "https://betloy.com/api/",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed."
+  },
+  {
+    "id": "campeonbet",
+    "name": "Campeonbet",
+    "priority": "C",
+    "region": "unconfirmed",
+    "source": "https://betloy.com/api/",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed."
+  },
+  {
+    "id": "casinoly",
+    "name": "Casinoly",
+    "priority": "C",
+    "region": "unconfirmed",
+    "source": "https://betloy.com/api/",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed."
+  },
+  {
+    "id": "coinplay",
+    "name": "Coinplay",
+    "priority": "C",
+    "region": "unconfirmed",
+    "source": "https://betloy.com/api/",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed."
+  },
+  {
+    "id": "cryptoleo",
+    "name": "Cryptoleo",
+    "priority": "C",
+    "region": "unconfirmed",
+    "source": "https://betloy.com/api/",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed."
+  },
+  {
+    "id": "dbbet",
+    "name": "Dbbet",
+    "priority": "C",
+    "region": "unconfirmed",
+    "source": "https://betloy.com/api/",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed.",
+    "support": [
+      {
+        "region": "unconfirmed",
+        "provider": "mybetcode",
+        "status": "AWAITING_API",
+        "import_capable": false,
+        "export_capable": false,
+        "evidence_url": "https://api.mybetcode.com/api/v1/bookmakers",
+        "checked_at": "2026-10-09",
+        "note": "Provider-advertised catalogue only; generation and read-back not independently tested."
+      }
+    ]
+  },
+  {
+    "id": "doradobet",
+    "name": "Doradobet",
+    "priority": "C",
+    "region": "unconfirmed",
+    "source": "https://betloy.com/api/",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed."
+  },
+  {
+    "id": "evobet",
+    "name": "Evobet",
+    "priority": "C",
+    "region": "unconfirmed",
+    "source": "https://betloy.com/api/",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed."
+  },
+  {
+    "id": "fairpari",
+    "name": "Fairpari",
+    "priority": "C",
+    "region": "unconfirmed",
+    "source": "https://betloy.com/api/",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed."
+  },
+  {
+    "id": "fan-sport",
+    "name": "Fan Sport",
+    "priority": "C",
+    "region": "unconfirmed",
+    "source": "https://betloy.com/api/",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed.",
+    "support": [
+      {
+        "region": "ng",
+        "provider": "mybetcode",
+        "status": "AWAITING_API",
+        "import_capable": false,
+        "export_capable": false,
+        "evidence_url": "https://api.mybetcode.com/api/v1/bookmakers",
+        "checked_at": "2026-10-09",
+        "note": "Provider-advertised catalogue only; generation and read-back not independently tested."
+      }
+    ]
+  },
+  {
+    "id": "fezbet",
+    "name": "Fezbet",
+    "priority": "C",
+    "region": "unconfirmed",
+    "source": "https://betloy.com/api/",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed."
+  },
+  {
+    "id": "fsbet",
+    "name": "Fsbet",
+    "priority": "C",
+    "region": "unconfirmed",
+    "source": "https://betloy.com/api/",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed."
+  },
+  {
+    "id": "gobet",
+    "name": "Gobet",
+    "priority": "C",
+    "region": "unconfirmed",
+    "source": "https://betloy.com/api/",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed."
+  },
+  {
+    "id": "goldenpalace-be",
+    "name": "Goldenpalace.be",
+    "priority": "C",
+    "region": "unconfirmed",
+    "source": "https://betloy.com/api/",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed."
+  },
+  {
+    "id": "goldpari",
+    "name": "Goldpari",
+    "priority": "C",
+    "region": "unconfirmed",
+    "source": "https://betloy.com/api/",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed."
+  },
+  {
+    "id": "greatwin",
+    "name": "Greatwin",
+    "priority": "C",
+    "region": "unconfirmed",
+    "source": "https://betloy.com/api/",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed."
+  },
+  {
+    "id": "helabet",
+    "name": "Helabet",
+    "priority": "C",
+    "region": "unconfirmed",
+    "source": "https://betloy.com/api/",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed.",
+    "support": [
+      {
+        "region": "unconfirmed",
+        "provider": "mybetcode",
+        "status": "AWAITING_API",
+        "import_capable": false,
+        "export_capable": false,
+        "evidence_url": "https://api.mybetcode.com/api/v1/bookmakers",
+        "checked_at": "2026-10-09",
+        "note": "Provider-advertised catalogue only; generation and read-back not independently tested."
+      }
+    ]
+  },
+  {
+    "id": "jvspin",
+    "name": "Jvspin",
+    "priority": "C",
+    "region": "unconfirmed",
+    "source": "https://betloy.com/api/",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed."
+  },
+  {
+    "id": "livescorebet",
+    "name": "Livescorebet",
+    "priority": "C",
+    "region": "unconfirmed",
+    "source": "https://betloy.com/api/",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed.",
+    "support": [
+      {
+        "region": "ng",
+        "provider": "betrelay",
+        "status": "AWAITING_API",
+        "import_capable": true,
+        "export_capable": true,
+        "evidence_url": "https://betrelay.com.ng/api/v1/bookmakers",
+        "checked_at": "2026-10-09",
+        "note": "Provider-advertised catalogue only; generation and read-back not independently tested."
+      },
+      {
+        "region": "ng",
+        "provider": "mybetcode",
+        "status": "AWAITING_API",
+        "import_capable": false,
+        "export_capable": false,
+        "evidence_url": "https://api.mybetcode.com/api/v1/bookmakers",
+        "checked_at": "2026-10-09",
+        "note": "Provider-advertised catalogue only; generation and read-back not independently tested."
+      }
+    ]
+  },
+  {
+    "id": "luckypari",
+    "name": "Luckypari",
+    "priority": "C",
+    "region": "unconfirmed",
+    "source": "https://betloy.com/api/",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed."
+  },
+  {
+    "id": "m-bet",
+    "name": "M-bet",
+    "priority": "C",
+    "region": "unconfirmed",
+    "source": "https://betloy.com/api/",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed."
+  },
+  {
+    "id": "mybet",
+    "name": "Mybet",
+    "priority": "C",
+    "region": "unconfirmed",
+    "source": "https://betloy.com/api/",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed."
+  },
+  {
+    "id": "ninecasino",
+    "name": "Ninecasino",
+    "priority": "C",
+    "region": "unconfirmed",
+    "source": "https://betloy.com/api/",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed."
+  },
+  {
+    "id": "ohmyspins",
+    "name": "OhMySpins",
+    "priority": "C",
+    "region": "unconfirmed",
+    "source": "https://betloy.com/api/",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed."
+  },
+  {
+    "id": "paripulse",
+    "name": "Paripulse",
+    "priority": "C",
+    "region": "unconfirmed",
+    "source": "https://betloy.com/api/",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed."
+  },
+  {
+    "id": "powbet",
+    "name": "Powbet",
+    "priority": "C",
+    "region": "unconfirmed",
+    "source": "https://betloy.com/api/",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed."
+  },
+  {
+    "id": "rabona",
+    "name": "Rabona",
+    "priority": "C",
+    "region": "unconfirmed",
+    "source": "https://betloy.com/api/",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed."
+  },
+  {
+    "id": "rainbet",
+    "name": "Rainbet",
+    "priority": "C",
+    "region": "unconfirmed",
+    "source": "https://betloy.com/api/",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed."
+  },
+  {
+    "id": "rajbet",
+    "name": "Rajbet",
+    "priority": "C",
+    "region": "unconfirmed",
+    "source": "https://betloy.com/api/",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed."
+  },
+  {
+    "id": "rivalo",
+    "name": "Rivalo",
+    "priority": "C",
+    "region": "unconfirmed",
+    "source": "https://betloy.com/api/",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed."
+  },
+  {
+    "id": "rollbit",
+    "name": "Rollbit",
+    "priority": "C",
+    "region": "unconfirmed",
+    "source": "https://betloy.com/api/",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed."
+  },
+  {
+    "id": "roobet",
+    "name": "Roobet",
+    "priority": "C",
+    "region": "unconfirmed",
+    "source": "https://betloy.com/api/",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed."
+  },
+  {
+    "id": "secretbet",
+    "name": "Secretbet",
+    "priority": "C",
+    "region": "unconfirmed",
+    "source": "https://betloy.com/api/",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed."
+  },
+  {
+    "id": "slotspalace",
+    "name": "Slotspalace",
+    "priority": "C",
+    "region": "unconfirmed",
+    "source": "https://betloy.com/api/",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed."
+  },
+  {
+    "id": "sokabet",
+    "name": "Sokabet",
+    "priority": "C",
+    "region": "unconfirmed",
+    "source": "https://betloy.com/api/",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed."
+  },
+  {
+    "id": "spinanga",
+    "name": "Spinanga",
+    "priority": "C",
+    "region": "unconfirmed",
+    "source": "https://betloy.com/api/",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed."
+  },
+  {
+    "id": "spinbetter",
+    "name": "Spinbetter",
+    "priority": "C",
+    "region": "unconfirmed",
+    "source": "https://betloy.com/api/",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed."
+  },
+  {
+    "id": "sportaza",
+    "name": "Sportaza",
+    "priority": "C",
+    "region": "unconfirmed",
+    "source": "https://betloy.com/api/",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed."
+  },
+  {
+    "id": "waddibet",
+    "name": "Waddibet",
+    "priority": "C",
+    "region": "unconfirmed",
+    "source": "https://betloy.com/api/",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed."
+  },
+  {
+    "id": "wasafi",
+    "name": "Wasafi",
+    "priority": "C",
+    "region": "unconfirmed",
+    "source": "https://betloy.com/api/",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed."
+  },
+  {
+    "id": "wazamba",
+    "name": "Wazamba",
+    "priority": "C",
+    "region": "unconfirmed",
+    "source": "https://betloy.com/api/",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed."
+  },
+  {
+    "id": "winwin",
+    "name": "Winwin",
+    "priority": "C",
+    "region": "unconfirmed",
+    "source": "https://betloy.com/api/",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed."
+  },
+  {
+    "id": "xparibet",
+    "name": "Xparibet",
+    "priority": "C",
+    "region": "unconfirmed",
+    "source": "https://betloy.com/api/",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed."
+  },
+  {
+    "id": "yangasport",
+    "name": "Yangasport",
+    "priority": "C",
+    "region": "unconfirmed",
+    "source": "https://betloy.com/api/",
+    "status": "AWAITING_API",
+    "note": "No authorized adapter or independently verified live conversion. Region and operator permissions must be confirmed.",
+    "support": [
+      {
+        "region": "ng",
+        "provider": "mybetcode",
+        "status": "AWAITING_API",
+        "import_capable": false,
+        "export_capable": false,
+        "evidence_url": "https://api.mybetcode.com/api/v1/bookmakers",
+        "checked_at": "2026-10-09",
+        "note": "Provider-advertised catalogue only; generation and read-back not independently tested."
+      }
+    ]
+  },
+  {
+    "id": "betwgb",
+    "name": "Betwgb",
+    "priority": "C",
+    "region": "unconfirmed",
+    "source": "https://betrelay.com.ng/api/v1/bookmakers",
+    "status": "AWAITING_API",
+    "note": "Provider catalogue discovery; no independently verified live adapter.",
+    "support": [
+      {
+        "region": "ng",
+        "provider": "betrelay",
+        "status": "AWAITING_API",
+        "import_capable": true,
+        "export_capable": true,
+        "evidence_url": "https://betrelay.com.ng/api/v1/bookmakers",
+        "checked_at": "2026-10-09",
+        "note": "Provider-advertised catalogue only; generation and read-back not independently tested."
+      }
+    ]
+  },
+  {
+    "id": "betafriq",
+    "name": "Betafriq",
+    "priority": "C",
+    "region": "unconfirmed",
+    "source": "https://api.mybetcode.com/api/v1/bookmakers",
+    "status": "AWAITING_API",
+    "note": "Provider catalogue discovery; no independently verified live adapter.",
+    "support": [
+      {
+        "region": "ke",
+        "provider": "mybetcode",
+        "status": "AWAITING_API",
+        "import_capable": false,
+        "export_capable": false,
+        "evidence_url": "https://api.mybetcode.com/api/v1/bookmakers",
+        "checked_at": "2026-10-09",
+        "note": "Provider-advertised catalogue only; generation and read-back not independently tested."
+      }
+    ]
+  },
+  {
+    "id": "betway-new",
+    "name": "Betway_New",
+    "priority": "C",
+    "region": "unconfirmed",
+    "source": "https://api.mybetcode.com/api/v1/bookmakers",
+    "status": "AWAITING_API",
+    "note": "Provider catalogue discovery; no independently verified live adapter.",
+    "support": [
+      {
+        "region": "gh",
+        "provider": "mybetcode",
+        "status": "AWAITING_API",
+        "import_capable": false,
+        "export_capable": false,
+        "evidence_url": "https://api.mybetcode.com/api/v1/bookmakers",
+        "checked_at": "2026-10-09",
+        "note": "Provider-advertised catalogue only; generation and read-back not independently tested."
+      }
+    ]
+  },
+  {
+    "id": "merrybet",
+    "name": "Merrybet",
+    "priority": "C",
+    "region": "unconfirmed",
+    "source": "https://api.mybetcode.com/api/v1/bookmakers",
+    "status": "AWAITING_API",
+    "note": "Provider catalogue discovery; no independently verified live adapter.",
+    "support": [
+      {
+        "region": "unconfirmed",
+        "provider": "mybetcode",
+        "status": "AWAITING_API",
+        "import_capable": false,
+        "export_capable": false,
+        "evidence_url": "https://api.mybetcode.com/api/v1/bookmakers",
+        "checked_at": "2026-10-09",
+        "note": "Provider-advertised catalogue only; generation and read-back not independently tested."
+      }
+    ]
+  },
+  {
+    "id": "demo-north",
+    "name": "Demo North",
+    "priority": "DEMO",
+    "region": "demo",
+    "source": "Local fixture tests",
+    "status": "DEMO_ONLY",
+    "note": "Fictitious demo fixture. No real bookmaker code."
+  },
+  {
+    "id": "demo-south",
+    "name": "Demo South",
+    "priority": "DEMO",
+    "region": "demo",
+    "source": "Local fixture tests",
+    "status": "DEMO_ONLY",
+    "note": "Fictitious demo fixture. No real bookmaker code."
+  },
+  {
+    "id": "demo-west",
+    "name": "Demo West",
+    "priority": "DEMO",
+    "region": "demo",
+    "source": "Local fixture tests",
+    "status": "DEMO_ONLY",
+    "note": "Fictitious demo fixture. No real bookmaker code."
+  },
+  {
+    "id": "demo-view",
+    "name": "Demo View",
+    "priority": "DEMO",
+    "region": "demo",
+    "source": "Local fixture tests",
+    "status": "DEMO_ONLY",
+    "note": "Fictitious demo fixture. No real bookmaker code."
+  }
+]

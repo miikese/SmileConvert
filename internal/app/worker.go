@@ -10,6 +10,7 @@ import (
 func (a *App) StartWorkers() {
 	ctx, cancel := context.WithCancel(context.Background())
 	a.cancel = cancel
+	a.startReminders(ctx)
 	// Deterministic mock exports may safely resume; interrupted live generation is never blindly repeated.
 	a.Store.Exec(ctx, "UPDATE jobs SET status='queued' WHERE status='running' AND batch_id IN (SELECT id FROM conversion_batches WHERE is_mock=1)")
 	a.Store.Exec(ctx, "UPDATE conversion_batches SET status='support_required' WHERE is_mock=0 AND status='running'")
@@ -49,7 +50,7 @@ func (a *App) StartWorkers() {
 	}
 }
 func (a *App) process(parent context.Context, id, user string) {
-	ctx, cancel := context.WithTimeout(parent, 30*time.Second)
+	ctx, cancel := context.WithTimeout(parent, (30+64*8)*time.Second)
 	defer cancel()
 	b, err := a.load(ctx, id, user)
 	if err != nil {
@@ -103,10 +104,10 @@ func (a *App) process(parent context.Context, id, user string) {
 			results[d.ID] = g
 			continue
 		}
-		err = a.Engine.Call(ctx, "generate", map[string]any{"version": "1", "request_id": ID(), "batch_id": b.ID, "destination": d.ID, "selections": chosen, "operation_id": b.ID + "-" + d.ID}, &g)
+		err = a.Engine.Call(ctx, "generate", map[string]any{"version": "1", "request_id": ID(), "batch_id": b.ID, "destination": d.ID, "selections": chosen, "operation_id": Hash(b.ID + "-" + d.ID)}, &g)
 		if err != nil {
 			g = Generated{Version: "1", Destination: d.ID, IsMock: d.IsMock, Status: "failed", Error: err.Error()}
-			if !d.IsMock && (err.Error() == "ENGINE_TIMEOUT" || err.Error() == "ENGINE_UNAVAILABLE" || err.Error() == "ENGINE_INVALID_RESPONSE") {
+			if !d.IsMock && (err.Error() == "ENGINE_TIMEOUT" || err.Error() == "ENGINE_UNAVAILABLE" || err.Error() == "ENGINE_INVALID_RESPONSE" || err.Error() == "PROVIDER_OUTCOME_UNKNOWN") {
 				g.Status = "outcome_unknown"
 			}
 		} else if !validGenerated(g, d, chosen) {
@@ -127,7 +128,7 @@ func (a *App) process(parent context.Context, id, user string) {
 	for _, g := range results {
 		if g.Verified {
 			success++
-			if !g.IsMock {
+			if !g.IsMock && g.Status == "verified" {
 				realSuccess++
 			}
 		} else if g.Status == "outcome_unknown" {
@@ -154,11 +155,6 @@ func (a *App) process(parent context.Context, id, user string) {
 	defer tx.Rollback()
 	if success > 0 || !unknown {
 		if err = a.settle(persist, tx, user, id, success > 0 && (b.Mock || realSuccess > 0)); err != nil {
-			return
-		}
-	}
-	if success > 0 && realSuccess == 0 && !b.Mock {
-		if _, err = tx.ExecContext(persist, a.Store.Q("INSERT INTO credit_ledger(id,user_id,batch_id,kind,mode,amount,created_at) VALUES(?,?,?,'debit','demo',0,?) ON CONFLICT DO NOTHING"), ID(), user, id, Now()); err != nil {
 			return
 		}
 	}
@@ -193,6 +189,9 @@ func validGenerated(g Generated, d Destination, chosen []Selection) bool {
 	}
 	if g.Status == "matched" {
 		return g.Code == "" && len(g.Selections) == len(chosen) && JSON(g.Selections) == JSON(chosen)
+	}
+	if d.CodeCapable != nil && !*d.CodeCapable {
+		return false
 	}
 	return g.Status == "verified" && len(g.Selections) == 0 && g.Code != "" && (g.IsMock == strings.HasPrefix(g.Code, "DEMO-"))
 }

@@ -3,6 +3,7 @@
 import os
 from pathlib import Path
 import signal
+import socket
 import subprocess
 import sys
 import time
@@ -10,11 +11,8 @@ import urllib.request
 
 ROOT = Path(__file__).resolve().parent.parent
 os.chdir(ROOT)
-env = os.environ.copy()
-if (ROOT/'.env').exists():
- for line in (ROOT/'.env').read_text().splitlines():
-  if line and not line.startswith('#') and '=' in line:
-   k,v=line.split('=',1);env.setdefault(k.strip(),v.strip())
+from local_config import environment
+env = environment()
 if len(env.get('ENGINE_SECRET',''))<32:
  sys.exit('Run ./scripts/setup-dev.sh first: a private ENGINE_SECRET is required.')
 runtime=ROOT/'.runtime';runtime.mkdir(mode=0o700,exist_ok=True)
@@ -40,8 +38,17 @@ if '--detach' in sys.argv:
   except Exception: pass
   time.sleep(1)
  sys.exit('Startup readiness timed out. See .runtime/dev.log.')
+from urllib.parse import urlparse
+engine_url=urlparse(env.get('ENGINE_URL','http://127.0.0.1:8091'))
+if engine_url.hostname not in {'127.0.0.1','localhost','::1'}:
+ sys.exit('Local launcher requires a loopback ENGINE_URL.')
+for host,port in [env.get('LISTEN_ADDR','127.0.0.1:8090').rsplit(':',1),(engine_url.hostname,engine_url.port or 8091)]:
+ try:
+  with socket.socket(socket.AF_INET6 if ':' in host else socket.AF_INET) as probe:probe.bind((host,int(port)))
+ except (OSError,ValueError):sys.exit('Configured SmartConvert port is occupied or invalid. Existing services were preserved.')
 subprocess.run(['go','build','-o','bin/smartconvert','./cmd/smartconvert'],env=env,check=True)
-engine_env={k:v for k,v in env.items() if k not in {'DATABASE_URL','TEST_PAYMENT_SECRET'}}
+engine_env={k:v for k,v in env.items() if k not in {'DATABASE_URL','TEST_PAYMENT_SECRET','POSTGRES_PASSWORD','PAYSTACK_SECRET_KEY','FLUTTERWAVE_SECRET_KEY'}}
+server_env={k:v for k,v in env.items() if not k.endswith('_API_KEY') and not k.startswith('SMARTCONVERT_PROVIDER_')}
 engine_env['PYTHONPATH']=str(ROOT/'engine')
 from urllib.parse import urlparse
 engine_url=urlparse(env.get('ENGINE_URL','http://127.0.0.1:8091'))
@@ -63,7 +70,7 @@ try:
    urllib.request.urlopen(engine_url.geturl()+'/healthz',timeout=1);break
   except Exception:time.sleep(.2)
  else:sys.exit('Engine readiness timed out.')
- server=subprocess.Popen([str(ROOT/'bin/smartconvert')],env=env)
+ server=subprocess.Popen([str(ROOT/'bin/smartconvert')],env=server_env)
  print('SmartConvert: '+env.get('APP_ORIGIN','http://localhost:8090'),flush=True)
  while not stopping:
   if server.poll() is not None or engine.poll() is not None:break

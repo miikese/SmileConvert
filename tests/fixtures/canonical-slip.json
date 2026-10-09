@@ -13,7 +13,9 @@
     "side": "home",
     "line": null,
     "settlement": "90min_push_void",
-    "odds": "1.80"
+    "odds": "1.80",
+    "subject": "",
+    "statistic": ""
   },
   {
     "id": "sel-2",
@@ -29,7 +31,9 @@
     "side": "over",
     "line": "2.5",
     "settlement": "90min_push_void",
-    "odds": "1.80"
+    "odds": "1.80",
+    "subject": "",
+    "statistic": ""
   },
   {
     "id": "sel-3",
@@ -45,6 +49,8 @@
     "side": "yes",
     "line": null,
     "settlement": "90min_push_void",
-    "odds": "1.80"
+    "odds": "1.80",
+    "subject": "",
+    "statistic": ""
   }
 ]

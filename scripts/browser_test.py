@@ -16,6 +16,7 @@ with Services() as s, sync_playwright() as p:
  page.evaluate('document.activeElement.blur()')
  (ROOT/'docs').mkdir(exist_ok=True)
  page.screenshot(path=str(ROOT/'docs/preview.png'),full_page=True)
+ page.get_by_label('Search bookmaker names').fill('Stake');expect(page.locator('#bookmaker-directory')).to_contain_text('Stake.com');page.get_by_label('Search bookmaker names').fill('');
  page.get_by_role('button',name='Change color theme').click();theme=page.evaluate('document.documentElement.dataset.theme');page.reload();assert page.evaluate('document.documentElement.dataset.theme')==theme
  page.get_by_role('link',name='Create an account',exact=True).first.click()
  page.get_by_label('Your name').fill('Browser test member')
@@ -25,7 +26,7 @@ with Services() as s, sync_playwright() as p:
  page.get_by_role('button',name='Create account',exact=True).click()
  expect(page.get_by_role('heading',name='Start with your original slip.')).to_be_visible(timeout=15000)
  page.get_by_role('button',name='Use example code').click()
- page.get_by_label('Compare all available destinations').check()
+ page.get_by_label('Convert to all supported bookmakers').check()
  page.get_by_role('button',name='Convert').click()
  expect(page.get_by_role('heading',name='Check the meaning before export.')).to_be_visible(timeout=15000)
  assert page.locator('[name=selected][data-destination=demo-west][value=sel-2]').is_disabled()
@@ -57,6 +58,9 @@ with Services() as s, sync_playwright() as p:
  page.get_by_role('button',name='Sign in',exact=True).click()
  expect(page.get_by_role('heading',name='Operate with a clear record.')).to_be_visible(timeout=15000)
  expect(page.get_by_role('heading',name='Operate with a clear record.')).to_be_visible()
+ page.get_by_label('Free conversions for new accounts').fill('5');page.get_by_role('button',name='Save usage settings').click();expect(page.locator('#toast')).to_have_text('Usage settings saved.',timeout=15000);expect(page.get_by_label('Free conversions for new accounts')).to_have_value('5',timeout=15000)
+ expect(page.get_by_role('heading',name='Provider access')).to_be_visible()
+ page.get_by_label('Find a registered bookmaker').fill('SportyBet');expect(page.locator('#registry-list')).to_contain_text('SportyBet')
  page.get_by_label('Plan name').fill('Browser fixture plan');page.get_by_label('NGN price in kobo').fill('100000');page.get_by_label('USD price in cents').fill('500');page.get_by_label('Plan terms').fill('Test fixture, not a real offering.')
  page.get_by_role('button',name='Save draft').click()
  expect(page.get_by_role('heading',name='Browser fixture plan')).to_be_visible(timeout=15000)
