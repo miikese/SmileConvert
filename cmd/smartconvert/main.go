@@ -25,6 +25,10 @@ func env(k, d string) string {
 func main() {
 	workers, _ := strconv.Atoi(env("WORKERS", "2"))
 	c := app.Config{Listen: env("LISTEN_ADDR", "127.0.0.1:8090"), Database: env("DATABASE_URL", "data/smartconvert.sqlite"), EngineURL: env("ENGINE_URL", "http://127.0.0.1:8091"), EngineSecret: os.Getenv("ENGINE_SECRET"), Origin: env("APP_ORIGIN", "http://localhost:8090"), Production: os.Getenv("APP_ENV") == "production", TestPayments: os.Getenv("TEST_PAYMENTS") == "true", PaymentSecret: os.Getenv("TEST_PAYMENT_SECRET"), Workers: workers, DevelopmentEmailDir: os.Getenv("DEV_EMAIL_DIR")}
+	bootstrapOnStart := os.Getenv("BOOTSTRAP_OWNER_ON_START") == "true"
+	if bootstrapOnStart {
+		c.OwnerSetup = true
+	}
 	if len(os.Args) > 1 && os.Args[1] == "health-check" {
 		res, err := http.Get("http://" + c.Listen + "/healthz")
 		if err != nil || res.StatusCode != 200 {
@@ -44,6 +48,11 @@ func main() {
 		log.Fatal(err)
 	}
 	defer a.Close()
+	if bootstrapOnStart {
+		if err := a.EnsureInitialOwner(context.Background(), os.Getenv("BOOTSTRAP_OWNER_EMAIL"), env("BOOTSTRAP_OWNER_NAME", "Owner"), os.Getenv("BOOTSTRAP_OWNER_PASSWORD")); err != nil {
+			log.Fatal(err)
+		}
+	}
 	if len(os.Args) > 1 && os.Args[1] == "bootstrap" {
 		flags := flag.NewFlagSet("bootstrap", flag.ExitOnError)
 		email := flags.String("email", "", "owner email")

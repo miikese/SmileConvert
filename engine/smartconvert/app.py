@@ -2,7 +2,7 @@ import hmac
 import os
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.responses import JSONResponse
-from .models import PreviewRequest, GenerateRequest, ParseRequest, HealthReply, PreviewReply, GenerateReply, ParseReply
+from .models import PreviewRequest, GenerateRequest, ParseRequest, HealthReply, PreviewReply, GenerateReply, ParseReply, ProviderConnectionReport
 from .adapters import adapter, health
 from .matching import match
 from .providers import ProviderClient, provider_status
@@ -39,7 +39,7 @@ def authenticate(authorization: str = Header(default='')):
 async def value_error(request, exc):
     error = str(exc)
     if error not in {'ADAPTER_UNAVAILABLE', 'INVALID_BOOKING_CODE', 'VERIFICATION_FAILED', 'MEANING_CHANGED',
-                     'IMPORT_UNAVAILABLE', 'EXPORT_UNAVAILABLE', 'MIXED_ADAPTER_MODES', 'PROVIDER_KEY_REQUIRED', 'PROVIDER_UNAVAILABLE', 'PROVIDER_RATE_LIMITED', 'PROVIDER_INVALID_RESPONSE', 'PROVIDER_AUTH_FAILED', 'PROVIDER_PERMISSION_REQUIRED', 'PROVIDER_OUTCOME_UNKNOWN', 'LIVE_VERIFICATION_REQUIRED'}:
+                     'IMPORT_UNAVAILABLE', 'EXPORT_UNAVAILABLE', 'MIXED_ADAPTER_MODES', 'PROVIDER_KEY_REQUIRED', 'PROVIDER_UNAVAILABLE', 'PROVIDER_RATE_LIMITED', 'PROVIDER_INVALID_RESPONSE', 'PROVIDER_AUTH_FAILED', 'PROVIDER_PERMISSION_REQUIRED', 'PROVIDER_OUTCOME_UNKNOWN', 'PROVIDER_CONFIGURATION_INVALID', 'PROVIDER_QUOTA_EXHAUSTED', 'PROVIDER_REQUEST_REJECTED', 'PROVIDER_ENDPOINT_UNAVAILABLE', 'LIVE_VERIFICATION_REQUIRED'}:
         error = 'INVALID_REQUEST'
     return JSONResponse({'error': error, 'version': '1'}, status_code=422)
 
@@ -116,5 +116,13 @@ def discover(req: ProviderDiscoveryRequest):
     client = ProviderClient(req.provider, req.environment)
     try:
         return {'version': '1', 'provider': req.provider, 'source': client.base + '/bookmakers', 'bookmakers': client.catalogue()}
+    finally:
+        client.close()
+
+@app.post('/internal/v1/providers/check', response_model=ProviderConnectionReport, dependencies=[Depends(authenticate)])
+def check_provider(req: ProviderDiscoveryRequest):
+    client = ProviderClient(req.provider, req.environment)
+    try:
+        return client.check_connection()
     finally:
         client.close()

@@ -191,7 +191,7 @@ func TestVersionedMigrationPreservesConfiguration(t *testing.T) {
 	if err = store.Row(ctx, "SELECT COUNT(*) FROM schema_migrations").Scan(&versions); err != nil {
 		t.Fatal(err)
 	}
-	if value != 9 || versions != 2 {
+	if value != 9 || versions != 3 {
 		t.Fatal("migration reset settings or reapplied schema", value, versions)
 	}
 }

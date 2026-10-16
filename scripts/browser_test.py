@@ -15,7 +15,8 @@ with Services() as s, sync_playwright() as p:
  page.keyboard.press('Tab');assert page.evaluate('document.activeElement.classList.contains("skip")')
  page.evaluate('document.activeElement.blur()')
  (ROOT/'docs').mkdir(exist_ok=True)
- page.screenshot(path=str(ROOT/'docs/preview.png'),full_page=True)
+ (ROOT/'test-results').mkdir(exist_ok=True)
+ page.screenshot(path=str(ROOT/'test-results/preview.png'),full_page=True)
  page.get_by_label('Search bookmaker names').fill('Stake');expect(page.locator('#bookmaker-directory')).to_contain_text('Stake.com');page.get_by_label('Search bookmaker names').fill('');
  page.get_by_role('button',name='Change color theme').click();theme=page.evaluate('document.documentElement.dataset.theme');page.reload();assert page.evaluate('document.documentElement.dataset.theme')==theme
  page.get_by_role('link',name='Create an account',exact=True).first.click()
@@ -60,6 +61,20 @@ with Services() as s, sync_playwright() as p:
  expect(page.get_by_role('heading',name='Operate with a clear record.')).to_be_visible()
  page.get_by_label('Free conversions for new accounts').fill('5');page.get_by_role('button',name='Save usage settings').click();expect(page.locator('#toast')).to_have_text('Usage settings saved.',timeout=15000);expect(page.get_by_label('Free conversions for new accounts')).to_have_value('5',timeout=15000)
  expect(page.get_by_role('heading',name='Provider access')).to_be_visible()
+ provider=page.locator('[data-provider=betloy]')
+ provider.get_by_text('Set up your API key',exact=True).click()
+ expect(provider.locator('.provider-setup')).to_contain_text('scripts/configure-provider.py --provider betloy')
+ provider.get_by_role('button',name='Test API connection',exact=True).click()
+ expect(provider.locator('.provider-check-result')).to_contain_text('Last connection check',timeout=15000)
+ expect(provider.locator('.provider-check-result')).to_contain_text('Add your account-issued API key privately on the server.')
+ assert provider.get_by_role('button',name='Refresh provider catalogue').is_disabled()
+ page.reload();expect(page.locator('[data-provider=betloy] .provider-check-result')).to_contain_text('Last connection check',timeout=15000)
+ for width in [320,390,768,1440]:
+  page.set_viewport_size({'width':width,'height':1050})
+  page.locator('[data-provider=betloy] .provider-setup summary').click()
+  assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth'),('Admin provider overflow',width)
+  if width==390:page.locator('[data-provider=betloy]').screenshot(path=str(ROOT/'test-results/provider-mobile.png'))
+ page.set_viewport_size({'width':1440,'height':1050})
  page.get_by_label('Find a registered bookmaker').fill('SportyBet');expect(page.locator('#registry-list')).to_contain_text('SportyBet')
  page.get_by_label('Plan name').fill('Browser fixture plan');page.get_by_label('NGN price in kobo').fill('100000');page.get_by_label('USD price in cents').fill('500');page.get_by_label('Plan terms').fill('Test fixture, not a real offering.')
  page.get_by_role('button',name='Save draft').click()
@@ -71,7 +86,7 @@ with Services() as s, sync_playwright() as p:
  mobile=browser.new_context(viewport={'width':390,'height':844},is_mobile=True,has_touch=True,reduced_motion='reduce')
  mobile_page=mobile.new_page();mobile_page.goto(s.url);expect(mobile_page.get_by_role('heading',name='Different bookmaker. Same meaning.')).to_be_visible()
  assert mobile_page.evaluate('document.documentElement.scrollWidth <= window.innerWidth'), 'Mobile page overflows viewport'
- mobile_page.screenshot(path=str(ROOT/'docs/mobile-preview.png'),full_page=True)
+ mobile_page.screenshot(path=str(ROOT/'test-results/mobile-preview.png'),full_page=True)
  assert not errors,errors
  mobile.close();context.close();browser.close()
 print('Browser checks passed: keyboard entry, theme persistence, signup, reviews, meaning lock, partial export, code copy, history search, notifications, admin controls, currencies, mobile layout.')

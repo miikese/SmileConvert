@@ -1,5 +1,9 @@
 # Authorized integrations
 
+[Provider setup and connection checks](PROVIDER_SETUP.md) covers private key
+configuration, domain restrictions and read-only diagnostics. A saved successful
+connection report never substitutes for the live acceptance evidence below.
+
 The bundled BetRelay, Betloy and MyBetCode clients implement documented catalogue and API operations. Their responses remain **unverified provider data**, not working bookmaker adapters. The currently documented payloads do not establish all destination event identifiers, settlement rules, partial-confirmation and authoritative read-back needed by SmartConvert. No live bookmaker adapter is enabled by these clients alone.
 
 Provider discovery is available to SUPER_ADMIN after enabling a provider in the dashboard. The Python engine reads `BETRELAY_API_KEY`, `BETLOY_API_KEY` or `MYBETCODE_API_KEY` privately. Keys never go to browser JavaScript, logs or database tables. Provider environments and permissions are separate settings. Catalogue discovery records advertised capabilities by country without changing runtime capability or live verification status. Calls to book/convert require the corresponding `*_AUTHORIZED=true` flag; this records the operator's already-obtained permission and does not grant permission itself. No purchases or API accounts are created automatically. Write timeouts are never automatically retried.

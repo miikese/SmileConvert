@@ -35,7 +35,7 @@ class Services:
   self.log=open(Path(self.temp.name)/'services.log','w+')
   subprocess.run([str(ROOT/'bin/smartconvert'),'bootstrap','--email',self.owner_email,'--name','Test owner'],
    input=self.owner_password+'\n',text=True,env=self.env,stdout=self.log,stderr=self.log,check=True,cwd=ROOT)
-  self.engine_env={k:v for k,v in self.env.items() if k not in {'DATABASE_URL','TEST_PAYMENT_SECRET'}}
+  self.engine_env={k:v for k,v in self.env.items() if k not in {'DATABASE_URL','TEST_PAYMENT_SECRET'} and not k.endswith(('_API_KEY','_API_ORIGIN'))}
   self.engine_env['PYTHONPATH']=str(ROOT/'engine')
   self.engine=subprocess.Popen([str(ROOT/'.venv/bin/python'),'-m','uvicorn','smartconvert.app:app','--host','127.0.0.1','--port',str(self.engine_port),'--no-access-log'],cwd=ROOT,env=self.engine_env,stdout=self.log,stderr=self.log)
   self.server=None

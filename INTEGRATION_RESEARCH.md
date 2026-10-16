@@ -1,5 +1,30 @@
 # SmartConvert integration research — 9 October 2026
 
+## Follow-up checked on 16 October 2026
+
+The documented [BetRelay](https://betrelay.com.ng/api-docs) and
+[MyBetCode](https://mybetcode.com/developers) public catalogue endpoints returned
+34 and 49 regional entries respectively in the current read-only check. These
+are reachable catalogue snapshots. Keyed operations and live conversion remain
+unverified without account-issued credentials.
+
+[Betloy's API reference](https://betloy.com/api) documents `success: true` and a
+human-readable success message. The client now accepts that envelope and rejects
+explicit negative responses. A probe of its documented unauthenticated
+`/api/v1/health` returned HTTP 404; connection diagnostics use its catalogue and
+usage operations, with a provider key, instead of assuming that health route works.
+
+Official alternatives also require appropriate account access:
+[Betfair](https://developer.betfair.com/) documents an Exchange API;
+[Pinnacle](https://www.pinnacle.com/en/api) describes its access application;
+[Entain's Sports API](https://sportsapi.sportingbet.com/) requires registration and
+approval. None of these reviewed sources establishes the booking-code pipeline
+required by the current SmartConvert adapters. No unlisted endpoints were added.
+
+[The setup guide](docs/PROVIDER_SETUP.md) records how to configure keys, inspect
+sanitized reports and continue independent live acceptance. Automated fixtures
+test protocol handling; they are not real bookmaker conversion evidence.
+
 **PARTIAL:** API clients and the expandable integration framework are implemented. **NOT TESTED:** authenticated live bookmaker conversions. No provider keys or commercial permissions were supplied. No accounts, paid plans or purchases were created, and no bookmaker controls were bypassed.
 
 ## APIs investigated

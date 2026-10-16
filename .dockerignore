@@ -6,6 +6,7 @@ bin
 __pycache__
 .pytest_cache
 .env
+.env.*
 node_modules
 test-results
 

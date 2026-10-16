@@ -101,6 +101,24 @@ class HealthReply(Strict):
     adapters: list[AdapterHealth]
     providers: list[dict] = Field(default_factory=list)
 
+class ProviderProbeReport(Strict):
+    ok: bool
+    error: str = ''
+    records: int = Field(default=0, ge=0, le=10000)
+
+class ProviderConnectionReport(Strict):
+    version: Literal['1']
+    provider: Literal['betrelay', 'betloy', 'mybetcode']
+    environment: Literal['sandbox', 'live']
+    checked_at: datetime
+    configured: bool
+    authorized: bool
+    live_verified: Literal[False]
+    status: str
+    catalogue: ProviderProbeReport
+    authentication: ProviderProbeReport
+    usage: dict[str, int]
+
 class MatchItem(Strict):
     original: Selection
     candidate: Selection | None

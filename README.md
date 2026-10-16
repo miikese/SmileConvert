@@ -83,6 +83,26 @@ Football.com, Bet9ja, SportyBet, 1xBet, BetKing, MSport, Betway and Bet365 are l
 
 [Bookmaker investigation and access requirements](docs/BOOKMAKER_INTEGRATIONS.md) records primary sources and the exact remaining prerequisites. [Requirements audit](docs/CURRENT_REQUIREMENTS.md) distinguishes implemented business features from external blockers. Source goes to the private `miikese/SmileConvert` repository; account databases, credentials and owner-transfer bundles remain private.
 
+## Provider setup and connection checks
+
+The super-admin's **Provider access** cards include provider documentation,
+private key setup instructions, and **Test API connection**. Catalogue and
+authentication results, checked time, and sanitized quota values are saved for
+review. Missing keys, rejected credentials, quota/rate limits, environment/domain
+configuration problems and unavailable endpoints are shown separately. Testing
+never creates a booking code, enables live support, or debits a conversion credit.
+
+```sh
+.venv/bin/python scripts/configure-provider.py --provider betrelay --environment sandbox
+.venv/bin/python scripts/check-providers.py
+```
+
+The first command prompts privately for your account-issued key and updates ignored
+`.env` with restricted permissions. Restart the services afterwards. No API account
+or paid plan is acquired automatically. [Provider setup](docs/PROVIDER_SETUP.md)
+explains the key and live-verification steps. A connection check is separate from
+the independent bookmaker acceptance process.
+
 ## Expanded multi-provider platform
 
 The latest requirements are preserved in [EXPANSION_MASTER_PROMPT.md](docs/EXPANSION_MASTER_PROMPT.md). The database registry includes **104 real-brand research records plus four fictitious demo adapters**, with separate country/provider capability records. Admins can search the registry, configure providers, manage usage limits and reminders, edit plan terms and renew manual entitlements. Future registrations initially receive three successful live batch credits; a super-admin can change that limit without resetting existing balances. Convert-to-all resolves compatible destinations on the server and displays its maximum charge before confirmation. Demos and matched-selection-only output use no live credits.

@@ -7,6 +7,9 @@ import os
 import re
 import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timezone
+from urllib.parse import urlsplit
 import httpx
 
 SOURCES = {
@@ -17,6 +20,21 @@ SOURCES = {
 ALIASES = {'football': 'football-com', 'football.com': 'football-com', 'stake.com': 'stake',
            'bettano': 'betano', 'odibet': 'odibets', 'hollywoodbet': 'hollywoodbets',
            'db_bet': 'dbbet', 'fansport': 'fan-sport'}
+QUOTA_FIELDS = {'daily_limit', 'daily_remaining', 'monthly_limit', 'monthly_remaining',
+                'per_minute_limit', 'minute_remaining', 'credits_remaining', 'remaining', 'used', 'limit'}
+
+def valid_origin(value):
+    try:
+        if not isinstance(value, str) or any(ord(c) <= 32 or ord(c) >= 127 for c in value) or '\\' in value:
+            return False
+        parsed = urlsplit(value)
+        _ = parsed.port  # Reject invalid/out-of-range port numbers.
+        return (bool(parsed.hostname) and not parsed.username and not parsed.password
+                and not parsed.query and not parsed.fragment and parsed.path in {'', '/'}
+                and (parsed.scheme == 'https' or parsed.scheme == 'http'
+                     and parsed.hostname in {'localhost', '127.0.0.1', '::1'}))
+    except ValueError:
+        return False
 
 class ProviderError(ValueError):
     pass
@@ -28,6 +46,9 @@ class ProviderClient:
         self.provider, self.environment = provider, environment
         self.base, self.key_env, self.header = SOURCES[provider]
         self.key = os.getenv(self.key_env, '')
+        self.origin = os.getenv(provider.upper() + '_API_ORIGIN', '').rstrip('/')
+        if self.origin and not valid_origin(self.origin):
+            raise ProviderError('PROVIDER_CONFIGURATION_INVALID')
         self.client = httpx.Client(timeout=6, follow_redirects=False, transport=transport)
         self.failures = 0
         self.blocked_until = 0
@@ -41,7 +62,10 @@ class ProviderClient:
             raise ProviderError('PROVIDER_KEY_REQUIRED')
         if write and os.getenv(self.provider.upper() + '_AUTHORIZED', '').lower() != 'true':
             raise ProviderError('PROVIDER_PERMISSION_REQUIRED')
-        if self.provider == 'betrelay' and self.key:
+        configured_environment = os.getenv(self.provider.upper() + '_ENVIRONMENT')
+        if not public and configured_environment and configured_environment != self.environment:
+            raise ProviderError('PROVIDER_CONFIGURATION_INVALID')
+        if self.provider == 'betrelay' and self.key and not public:
             expected = 'br_test_' if self.environment == 'sandbox' else 'br_live_'
             if not self.key.startswith(expected):
                 raise ProviderError('PROVIDER_AUTH_FAILED')
@@ -49,8 +73,10 @@ class ProviderClient:
             if time.monotonic() < self.blocked_until:
                 raise ProviderError('PROVIDER_UNAVAILABLE')
         headers = {'Accept': 'application/json', 'User-Agent': 'SmartConvert/1.0'}
-        if self.key:
+        if self.key and not public:
             headers[self.header] = 'Bearer ' + self.key if self.header == 'Authorization' else self.key
+        if self.origin:
+            headers['Origin'] = self.origin
         params = dict(params or {})
         if self.provider == 'betloy' and self.environment == 'sandbox':
             params['test'] = 'true'
@@ -60,8 +86,14 @@ class ProviderClient:
                     raise ProviderError('PROVIDER_RATE_LIMITED')
                 if response.status_code in {401, 403}:
                     raise ProviderError('PROVIDER_AUTH_FAILED')
+                if response.status_code == 402:
+                    raise ProviderError('PROVIDER_QUOTA_EXHAUSTED')
+                if response.status_code in {400, 422}:
+                    raise ProviderError('PROVIDER_REQUEST_REJECTED')
+                if response.status_code == 404:
+                    raise ProviderError('PROVIDER_ENDPOINT_UNAVAILABLE')
                 if response.status_code != 200:
-                    raise ProviderError('PROVIDER_OUTCOME_UNKNOWN' if write and response.status_code >= 500 else 'PROVIDER_UNAVAILABLE')
+                    raise ProviderError('PROVIDER_OUTCOME_UNKNOWN' if write else 'PROVIDER_UNAVAILABLE')
                 raw = bytearray()
                 for chunk in response.iter_bytes():
                     raw.extend(chunk)
@@ -69,8 +101,16 @@ class ProviderClient:
                         raise ProviderError('PROVIDER_OUTCOME_UNKNOWN' if write else 'PROVIDER_INVALID_RESPONSE')
                 import json
                 data = json.loads(raw)
-                if not isinstance(data, dict) or data.get('message', 'success') != 'success':
-                    raise ProviderError('PROVIDER_INVALID_RESPONSE')
+                if not isinstance(data, dict):
+                    raise ProviderError('PROVIDER_OUTCOME_UNKNOWN' if write else 'PROVIDER_INVALID_RESPONSE')
+                if data.get('success') is False or data.get('error'):
+                    raise ProviderError('PROVIDER_REQUEST_REJECTED')
+                # Betloy documents success:true with message:"Conversion successful".
+                # Human-readable text is never the success discriminator for that envelope.
+                if 'success' in data and data['success'] is not True:
+                    raise ProviderError('PROVIDER_OUTCOME_UNKNOWN' if write else 'PROVIDER_INVALID_RESPONSE')
+                if data.get('success') is not True and data.get('message', 'success') != 'success':
+                    raise ProviderError('PROVIDER_OUTCOME_UNKNOWN' if write else 'PROVIDER_INVALID_RESPONSE')
         except httpx.HTTPError:
             self.failure()
             raise ProviderError('PROVIDER_OUTCOME_UNKNOWN' if write else 'PROVIDER_UNAVAILABLE') from None
@@ -121,6 +161,41 @@ class ProviderClient:
     def usage(self):
         return self.request('GET', 'usage')
 
+    def check_connection(self):
+        """Read-only diagnostics. Never converts, books, activates, or returns raw data."""
+        def catalogue_check():
+            try:
+                return {'ok': True, 'records': len(self.catalogue()), 'error': ''}
+            except ProviderError as exc:
+                return {'ok': False, 'records': 0, 'error': str(exc)}
+
+        def authentication_check():
+            if not self.key:
+                return {'ok': False, 'error': 'PROVIDER_KEY_REQUIRED'}, {}
+            try:
+                data = self.usage().get('data', {})
+                if not isinstance(data, dict):
+                    raise ProviderError('PROVIDER_INVALID_RESPONSE')
+                quota = {k: v for k, v in data.items() if k in QUOTA_FIELDS
+                         and type(v) is int and 0 <= v <= 9007199254740991}
+                return {'ok': True, 'error': ''}, quota
+            except ProviderError as exc:
+                return {'ok': False, 'error': str(exc)}, {}
+
+        # Run reads together to avoid stacking their timeouts.
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            catalogue_future = pool.submit(catalogue_check)
+            authentication, usage = authentication_check()
+            catalogue = catalogue_future.result()
+        status = ('AWAITING_API_KEY' if not self.key else
+                  'AUTHENTICATED_UNVERIFIED' if authentication['ok'] and catalogue['ok'] else
+                  authentication['error'] or catalogue['error'])
+        return {'version': '1', 'provider': self.provider, 'environment': self.environment,
+                'checked_at': datetime.now(timezone.utc).isoformat(), 'configured': bool(self.key),
+                'authorized': os.getenv(self.provider.upper() + '_AUTHORIZED', '').lower() == 'true',
+                'live_verified': False, 'status': status, 'catalogue': catalogue,
+                'authentication': authentication, 'usage': usage}
+
     def catalogue(self):
         payload = self.bookmakers()
         rows = payload.get('data', payload.get('bookmakers'))
@@ -150,6 +225,8 @@ class ProviderClient:
                     matching_capable=row.get('matching_capable') is True,
                     market_data_capable=row.get('market_data_capable') is True,
                     readback_capable=row.get('readback_capable') is True))
+                if len(out) > 10000:
+                    raise ProviderError('PROVIDER_INVALID_RESPONSE')
         return out
 
 def provider_status():

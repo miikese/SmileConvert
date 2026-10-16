@@ -7,7 +7,7 @@ build:
 	go build -o bin/smartconvert ./cmd/smartconvert
 test: build
 	go test -race ./...
-	ENGINE_SECRET=test-secret-for-engine-authentication-123456789 PYTHONPATH=engine .venv/bin/python -m pytest engine/tests -q
+	ENGINE_SECRET=test-secret-for-engine-authentication-123456789 PYTHONPATH=engine .venv/bin/python -m pytest engine/tests tests/local -q
 	.venv/bin/python scripts/integration.py
 browser-test: build
 	.venv/bin/python scripts/browser_test.py

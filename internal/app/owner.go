@@ -41,6 +41,18 @@ func (s *Store) RequireOwner(ctx context.Context) error {
 	return nil
 }
 
+// EnsureInitialOwner is an explicit deployment bootstrap, never an account reset.
+func (a *App) EnsureInitialOwner(ctx context.Context, email, name, password string) error {
+	if a.Store.RequireOwner(ctx) == nil {
+		return nil
+	}
+	_, err := a.BootstrapOwner(ctx, email, name, password)
+	if err != nil {
+		return errors.New("INITIAL_OWNER_SETUP_FAILED: provide private bootstrap credentials for a new database; existing owners cannot be replaced")
+	}
+	return a.Store.RequireOwner(ctx)
+}
+
 func (a *App) ExportOwner(ctx context.Context, path string) error {
 	var b OwnerTransfer
 	var enabled, reserved int

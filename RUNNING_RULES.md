@@ -93,6 +93,15 @@ A destination may support matching without booking-code generation. Use `matchin
 
 ## Expanded registry, quotas, reminders and providers
 
+Migration `003_provider_connection_checks.sql` stores each provider's latest
+sanitized connection snapshot. SUPER_ADMIN can test catalogue/authentication from
+Provider access without enabling discovery. Checks never create conversions or
+change balances and never certify live bookmaker support. Provider setting changes
+clear the prior snapshot. Use `scripts/configure-provider.py` for hidden-input key
+setup and `scripts/check-providers.py` for read-only CLI checks; see
+[Provider setup](docs/PROVIDER_SETUP.md). Keys remain only in the private engine
+environment. Set `*_API_ORIGIN` to your actual allowlisted app origin when needed.
+
 `migrations/002_registry_settings.sql` adds bookmaker/provider support records, application settings, notification deduplication and future financial transaction storage. Migration versions are applied transactionally once; registry seeds use insert-on-conflict without overwriting existing configuration or accounts. The registry currently includes 104 real research brands and four fictitious fixtures. Public provider snapshots are labelled claims, never live test results. Use the super-admin dashboard to add/disable brands, refresh provider catalogues and inspect per-country support. Installed runtime capabilities remain the conversion authority.
 
 SUPER_ADMIN can change the free allowance for **future registrations**, preview rate limits, maximum batch destinations (up to 64), and configurable in-app expiry reminder days. Existing balances are not reset. Convert-to-all resolves compatible destinations on the server, rechecks the account's region, isolates destination failures and advertises a maximum charge of one successful live **batch**. Matching-only results and demos debit zero live credits. Conversion to all does not mean one credit per bookmaker. Partial slips require explicit review and exclusion confirmation.

@@ -297,7 +297,7 @@ func (a *App) adminProviders(w http.ResponseWriter, r *http.Request) {
 		fail(w, 404, "NOT_FOUND", "Provider not found.")
 		return
 	}
-	_, err = tx.ExecContext(r.Context(), a.Store.Q("UPDATE provider_config SET enabled=?,environment=? WHERE id=?"), boolInt(in.Enabled), in.Environment, in.ID)
+	_, err = tx.ExecContext(r.Context(), a.Store.Q("UPDATE provider_config SET enabled=?,environment=?,last_check='' WHERE id=?"), boolInt(in.Enabled), in.Environment, in.ID)
 	if err == nil {
 		err = a.audit(r.Context(), tx, current(r).ID, "provider.configure", in.ID, w.Header().Get("X-Request-ID"), map[string]any{"enabled": oldEnabled == 1, "environment": oldEnv}, in)
 	}
@@ -355,16 +355,20 @@ func (a *App) discoverProvider(w http.ResponseWriter, r *http.Request) {
 }
 func (a *App) providerConfigurations(ctx context.Context) []map[string]any {
 	out := []map[string]any{}
-	rows, err := a.Store.Rows(ctx, "SELECT id,enabled,environment,note FROM provider_config ORDER BY id")
+	rows, err := a.Store.Rows(ctx, "SELECT id,enabled,environment,note,last_check FROM provider_config ORDER BY id")
 	if err != nil {
 		return out
 	}
 	defer rows.Close()
 	for rows.Next() {
-		var id, environment, note string
+		var id, environment, note, rawCheck string
 		var enabled int
-		if rows.Scan(&id, &enabled, &environment, &note) == nil {
-			out = append(out, map[string]any{"id": id, "enabled": enabled == 1, "environment": environment, "note": note})
+		if rows.Scan(&id, &enabled, &environment, &note, &rawCheck) == nil {
+			var lastCheck *ProviderCheck
+			if rawCheck != "" {
+				_ = json.Unmarshal([]byte(rawCheck), &lastCheck)
+			}
+			out = append(out, map[string]any{"id": id, "enabled": enabled == 1, "environment": environment, "note": note, "last_check": lastCheck})
 		}
 	}
 	return out

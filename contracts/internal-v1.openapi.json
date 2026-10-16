@@ -258,6 +258,56 @@
           }
         }
       }
+    },
+    "/internal/v1/providers/check": {
+      "post": {
+        "summary": "Check Provider",
+        "operationId": "check_provider_internal_v1_providers_check_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProviderDiscoveryRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProviderConnectionReport"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -793,6 +843,83 @@
         ],
         "title": "PreviewRequest"
       },
+      "ProviderConnectionReport": {
+        "properties": {
+          "version": {
+            "type": "string",
+            "const": "1",
+            "title": "Version"
+          },
+          "provider": {
+            "type": "string",
+            "enum": [
+              "betrelay",
+              "betloy",
+              "mybetcode"
+            ],
+            "title": "Provider"
+          },
+          "environment": {
+            "type": "string",
+            "enum": [
+              "sandbox",
+              "live"
+            ],
+            "title": "Environment"
+          },
+          "checked_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Checked At"
+          },
+          "configured": {
+            "type": "boolean",
+            "title": "Configured"
+          },
+          "authorized": {
+            "type": "boolean",
+            "title": "Authorized"
+          },
+          "live_verified": {
+            "type": "boolean",
+            "const": false,
+            "title": "Live Verified"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "catalogue": {
+            "$ref": "#/components/schemas/ProviderProbeReport"
+          },
+          "authentication": {
+            "$ref": "#/components/schemas/ProviderProbeReport"
+          },
+          "usage": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Usage"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "version",
+          "provider",
+          "environment",
+          "checked_at",
+          "configured",
+          "authorized",
+          "live_verified",
+          "status",
+          "catalogue",
+          "authentication",
+          "usage"
+        ],
+        "title": "ProviderConnectionReport"
+      },
       "ProviderDiscoveryRequest": {
         "properties": {
           "provider": {
@@ -820,6 +947,32 @@
           "provider"
         ],
         "title": "ProviderDiscoveryRequest"
+      },
+      "ProviderProbeReport": {
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "title": "Ok"
+          },
+          "error": {
+            "type": "string",
+            "title": "Error",
+            "default": ""
+          },
+          "records": {
+            "type": "integer",
+            "maximum": 10000.0,
+            "minimum": 0.0,
+            "title": "Records",
+            "default": 0
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ok"
+        ],
+        "title": "ProviderProbeReport"
       },
       "Selection": {
         "properties": {

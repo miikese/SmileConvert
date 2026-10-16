@@ -156,6 +156,7 @@ func (a *App) Handler() http.Handler {
 	mux.HandleFunc("POST /api/admin/bookmakers", a.adminBookmaker)
 	mux.HandleFunc("POST /api/admin/providers", a.adminProviders)
 	mux.HandleFunc("POST /api/admin/providers/{id}/discover", a.discoverProvider)
+	mux.HandleFunc("POST /api/admin/providers/{id}/check", a.checkProvider)
 	mux.HandleFunc("POST /api/payment/webhook", a.webhook)
 	static, _ := fs.Sub(web.Files, ".")
 	assets := http.FileServer(http.FS(static))
